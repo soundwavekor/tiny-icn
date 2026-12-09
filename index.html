@@ -30,10 +30,15 @@ button,input{font:inherit;color:inherit}
 .btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap}
 .btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1b1400}
 .btn:focus-visible,.bar input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.aps{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+.aps a{color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.4);min-height:36px;display:inline-flex;align-items:center}
+.aps a:hover{background:rgba(255,255,255,.12)}.aps a:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.aps a[aria-current=page]{background:var(--acc);border-color:var(--acc);color:#1b1400}
 #msg{flex-basis:100%;font-size:14px;color:var(--mut);margin:0;min-height:0}
 #msg:empty{display:none}
 </style>
-<header class="top"><h1>Tiny ICN</h1><p>인천국제공항 미니어처 · 실제 운항이 아닌 시뮬레이션</p><div class="clock" id="clk">--:--:--</div></header>
+<header class="top"><h1 id="h1">Tiny ICN</h1><p id="sub">인천국제공항 미니어처 · 실제 운항이 아닌 시뮬레이션</p><div class="clock" id="clk">--:--:--</div>
+<nav class="aps" aria-label="공항 고르기"><a href="?ap=ICN" data-ap="ICN">인천 ICN</a><a href="?ap=GMP" data-ap="GMP">김포 GMP</a><a href="?ap=PUS" data-ap="PUS">김해 PUS</a><a href="?ap=CJU" data-ap="CJU">제주 CJU</a></nav></header>
 <div class="bar">
 <form id="sf"><input id="q" type="search" placeholder="편명, 콜사인, 등록번호 검색" aria-label="비행기 검색" autocomplete="off"><button class="btn" type="submit">찾기</button></form>
 <button class="btn" id="tv" aria-pressed="false">TV 모드</button>
@@ -44,7 +49,7 @@ button,input{font:inherit;color:inherit}
 </div>
 <style>
 .main{display:grid;grid-template-columns:minmax(0,1fr) 360px}
-.stage{position:relative;height:calc(100svh - 150px);min-height:420px;background:#114a72}
+.stage{position:relative;height:calc(100svh - 196px);min-height:420px;background:#114a72}
 #map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 .zm{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
 .zm button{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.92);color:#0e1b25;font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25)}
@@ -61,7 +66,7 @@ button,input{font:inherit;color:inherit}
 .mini .ms b{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mini .mw{grid-column:1/-1}.mini .mw b{font-size:15px;white-space:normal}
 .mini .mp{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}.mini .mp i{display:block;height:100%;background:var(--acc)}
-.side{border-left:1px solid var(--line);background:var(--card);padding:16px;overflow:auto;height:calc(100svh - 150px);min-height:420px}
+.side{border-left:1px solid var(--line);background:var(--card);padding:16px;overflow:auto;height:calc(100svh - 196px);min-height:420px}
 @media(max-width:899px){.main{grid-template-columns:minmax(0,1fr)}.stage{height:62svh;min-height:360px}.side{height:auto;border-left:0;border-top:1px solid var(--line)}}
 </style>
 <div class="main">
@@ -102,7 +107,7 @@ button,input{font:inherit;color:inherit}
 <aside class="side" id="side">
 <h2>선택한 비행기</h2><div id="sel"></div>
 <h2>출발</h2><div class="rows" id="bd"></div>
-<h2>인천 출발 · 비행 중</h2><div class="rows" id="bw"></div>
+<h2 id="bwh">인천 출발 · 비행 중</h2><div class="rows" id="bw"></div>
 <h2>도착</h2><div class="rows" id="ba"></div>
 <h2>최근 교신</h2><ol class="log" id="radio"></ol>
 <h2>도장 도감 <span class="mut" id="dexn"></span></h2><div class="dex" id="dex"></div>
@@ -113,47 +118,86 @@ button,input{font:inherit;color:inherit}
 {
 const PI=Math.PI,R=Math.random,rnd=n=>Math.floor(R()*n),pick=a=>a[rnd(a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const TY={B77W:[37,35,'보잉 777-300ER'],B772:[33,33,'보잉 777-200ER'],A388:[40,42,'에어버스 A380'],B748:[40,37,'보잉 747-8'],A333:[33,32,'에어버스 A330-300'],A339:[33,35,'에어버스 A330-900'],A359:[33,34,'에어버스 A350-900'],B789:[30,32,'보잉 787-9'],B788:[28,32,'보잉 787-8'],A321:[23,19,'에어버스 A321'],A21N:[23,19,'에어버스 A321neo'],B738:[21,19,'보잉 737-800'],B38M:[21,19,'보잉 737 MAX 8']};
-const D={NRT:'도쿄 나리타',KIX:'오사카 간사이',FUK:'후쿠오카',CTS:'삿포로',OKA:'오키나와',LAX:'로스앤젤레스',JFK:'뉴욕 JFK',EWR:'뉴욕 뉴어크',ATL:'애틀랜타',DTW:'디트로이트',SEA:'시애틀',SFO:'샌프란시스코',HNL:'호놀룰루',CDG:'파리',AMS:'암스테르담',FRA:'프랑크푸르트',DXB:'두바이',SIN:'싱가포르',BKK:'방콕',HKG:'홍콩',TPE:'타이베이',PVG:'상하이 푸둥',HAN:'하노이',SGN:'호찌민',DAD:'다낭',CEB:'세부',GUM:'괌',CRK:'클라크',SYD:'시드니'};
-const CO={ICN:[37.46,126.44],NRT:[35.77,140.39],KIX:[34.43,135.24],FUK:[33.59,130.45],CTS:[42.78,141.69],OKA:[26.2,127.65],LAX:[33.94,-118.41],JFK:[40.64,-73.78],EWR:[40.69,-74.17],ATL:[33.64,-84.43],DTW:[42.21,-83.35],SEA:[47.45,-122.31],SFO:[37.62,-122.38],HNL:[21.32,-157.92],CDG:[49.01,2.55],AMS:[52.31,4.76],FRA:[50.04,8.56],DXB:[25.25,55.36],SIN:[1.36,103.99],BKK:[13.69,100.75],HKG:[22.31,113.91],TPE:[25.08,121.23],PVG:[31.14,121.81],HAN:[21.22,105.81],SGN:[10.82,106.66],DAD:[16.04,108.2],CEB:[10.31,123.98],GUM:[13.48,144.8],CRK:[15.19,120.56],SYD:[-33.95,151.18]};
+const TY={B77W:[37,35,'보잉 777-300ER'],B772:[33,33,'보잉 777-200ER'],A388:[40,42,'에어버스 A380'],B748:[40,37,'보잉 747-8'],A333:[33,32,'에어버스 A330-300'],A339:[33,35,'에어버스 A330-900'],A359:[33,34,'에어버스 A350-900'],B789:[30,32,'보잉 787-9'],B788:[28,32,'보잉 787-8'],A321:[23,19,'에어버스 A321'],A320:[21,19,'에어버스 A320'],BCS3:[19,18,'에어버스 A220-300'],A21N:[23,19,'에어버스 A321neo'],B738:[21,19,'보잉 737-800'],B38M:[21,19,'보잉 737 MAX 8']};
+const D={NRT:'도쿄 나리타',KIX:'오사카 간사이',FUK:'후쿠오카',CTS:'삿포로',OKA:'오키나와',LAX:'로스앤젤레스',JFK:'뉴욕 JFK',EWR:'뉴욕 뉴어크',ATL:'애틀랜타',DTW:'디트로이트',SEA:'시애틀',SFO:'샌프란시스코',HNL:'호놀룰루',CDG:'파리',AMS:'암스테르담',FRA:'프랑크푸르트',DXB:'두바이',SIN:'싱가포르',BKK:'방콕',HKG:'홍콩',TPE:'타이베이',PVG:'상하이 푸둥',HAN:'하노이',SGN:'호찌민',DAD:'다낭',CEB:'세부',GUM:'괌',CRK:'클라크',SYD:'시드니',ICN:'인천',GMP:'서울 김포',PUS:'부산 김해',CJU:'제주',TAE:'대구',KWJ:'광주',CJJ:'청주',USN:'울산',RSU:'여수',HND:'도쿄 하네다',SHA:'상하이 훙차오',TSA:'타이베이 쑹산'};
+const CO={ICN:[37.46,126.44],NRT:[35.77,140.39],KIX:[34.43,135.24],FUK:[33.59,130.45],CTS:[42.78,141.69],OKA:[26.2,127.65],LAX:[33.94,-118.41],JFK:[40.64,-73.78],EWR:[40.69,-74.17],ATL:[33.64,-84.43],DTW:[42.21,-83.35],SEA:[47.45,-122.31],SFO:[37.62,-122.38],HNL:[21.32,-157.92],CDG:[49.01,2.55],AMS:[52.31,4.76],FRA:[50.04,8.56],DXB:[25.25,55.36],SIN:[1.36,103.99],BKK:[13.69,100.75],HKG:[22.31,113.91],TPE:[25.08,121.23],PVG:[31.14,121.81],HAN:[21.22,105.81],SGN:[10.82,106.66],DAD:[16.04,108.2],CEB:[10.31,123.98],GUM:[13.48,144.8],CRK:[15.19,120.56],SYD:[-33.95,151.18],GMP:[37.56,126.79],PUS:[35.18,128.94],CJU:[33.51,126.49],TAE:[35.9,128.66],KWJ:[35.13,126.81],CJJ:[36.72,127.5],USN:[35.59,129.35],RSU:[34.84,127.62],HND:[35.55,139.78],SHA:[31.2,121.34],TSA:[25.07,121.55]};
+const DOM=new Set(['ICN','GMP','PUS','CJU','TAE','KWJ','CJJ','USN','RSU']);
 const rad=x=>x*PI/180,deg=x=>x*180/PI;
 function gcd(a,b){const f1=rad(a[0]),f2=rad(b[0]),dl=rad(b[1]-a[1]);return 2*Math.asin(Math.sqrt(Math.sin((f2-f1)/2)**2+Math.cos(f1)*Math.cos(f2)*Math.sin(dl/2)**2))}
 function gci(a,b,f){const d=gcd(a,b);if(d<1e-9)return a;const A=Math.sin((1-f)*d)/Math.sin(d),B=Math.sin(f*d)/Math.sin(d),f1=rad(a[0]),l1=rad(a[1]),f2=rad(b[0]),l2=rad(b[1]);
  const x=A*Math.cos(f1)*Math.cos(l1)+B*Math.cos(f2)*Math.cos(l2),y=A*Math.cos(f1)*Math.sin(l1)+B*Math.cos(f2)*Math.sin(l2),z=A*Math.sin(f1)+B*Math.sin(f2);return[deg(Math.atan2(z,Math.hypot(x,y))),deg(Math.atan2(y,x))]}
 function brg(a,b){const f1=rad(a[0]),f2=rad(b[0]),dl=rad(b[1]-a[1]);return(deg(Math.atan2(Math.sin(dl)*Math.cos(f2),Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl)))+360)%360}
-const REG=[['한반도',125.5,130,34,38.7],['서해',119,125.5,31,39.5],['동해',129,140,35,46],['일본',129,146,30,46],['대만',119.5,122.5,21.5,25.5],['동중국해',121,129,24,31],['몽골',87,120,41.5,52],['중국',97,123,20,41.5],['필리핀',117,127,5,19],['인도차이나 반도',97,110,8,23],['남중국해',107,121,4,22],['인도네시아',95,141,-11,5],['호주',112,155,-44,-10],['인도',68,97,6,35],['중앙아시아',46,87,35,55],['중동',34,60,12,35],['유럽',-10,40,35,71],['러시아',30,180,50,78],['알래스카',-170,-140,54,72],['캐나다',-140,-52,49,75],['미국',-125,-66,24,49]];
+const REG=[['제주도',126.1,127,33.1,33.6],['한반도',125.5,130,34,38.7],['남해',125,130,32,34.5],['서해',119,125.5,31,39.5],['동해',129,140,35,46],['일본',129,146,30,46],['대만',119.5,122.5,21.5,25.5],['동중국해',121,129,24,31],['몽골',87,120,41.5,52],['중국',97,123,20,41.5],['필리핀',117,127,5,19],['인도차이나 반도',97,110,8,23],['남중국해',107,121,4,22],['인도네시아',95,141,-11,5],['호주',112,155,-44,-10],['인도',68,97,6,35],['중앙아시아',46,87,35,55],['중동',34,60,12,35],['유럽',-10,40,35,71],['러시아',30,180,50,78],['알래스카',-170,-140,54,72],['캐나다',-140,-52,49,75],['미국',-125,-66,24,49]];
 function region(la,lo){for(const r of REG)if(lo>=r[1]&&lo<=r[2]&&la>=r[3]&&la<=r[4])return r[0]+' 상공';if(lo>140||lo<-120)return la>0?'북태평양 상공':'남태평양 상공';if(lo<-30&&lo>-70)return'북대서양 상공';return'바다 상공'}
 const NM=3440.065;
-const AL=[
-{c:'KE',n:'대한항공',cs:'KOREAN AIR',b:'#9fd2f1',t:'#f6f9fb',f:'#1d5fa8',T:2,w:22,ty:['B77W','A333','B789','A21N','B738','A388','B748'],d:['NRT','KIX','LAX','JFK','CDG','SIN','BKK','DAD','SYD','ATL'],r:'HL####'},
-{c:'OZ',n:'아시아나항공',cs:'ASIANA',b:'#eef0f2',t:'#7a7c80',f:'#c9a14a',T:1,w:14,ty:['A359','A333','A321','B772','A388'],d:['NRT','KIX','FRA','SFO','HAN','PVG','TPE','LAX'],r:'HL####'},
-{c:'7C',n:'제주항공',cs:'JEJU AIR',b:'#fbfbfb',t:'#f26522',f:'#f26522',T:1,w:8,ty:['B738','B38M'],d:['FUK','KIX','CEB','DAD','GUM','BKK'],r:'HL####'},
-{c:'LJ',n:'진에어',cs:'JIN AIR',b:'#fbfbfb',t:'#a6c93a',f:'#5a3b8c',T:2,w:6,ty:['B738','B772'],d:['GUM','OKA','CRK','DAD','TPE'],r:'HL####'},
-{c:'TW',n:'티웨이항공',cs:'TWAY AIR',b:'#fbfbfb',t:'#d6001c',f:'#d6001c',T:1,w:6,ty:['B738','A333'],d:['FUK','CTS','DAD','SYD','BKK'],r:'HL####'},
-{c:'BX',n:'에어부산',cs:'AIR BUSAN',b:'#fbfbfb',t:'#1f4e9c',f:'#4fb3e8',T:1,w:4,ty:['A321','A21N'],d:['CEB','DAD','KIX'],r:'HL####'},
-{c:'YP',n:'에어프레미아',cs:'AIR PREMIA',b:'#fbfbfb',t:'#0b2d6b',f:'#0b2d6b',T:1,w:3,ty:['B789'],d:['LAX','EWR','HNL'],r:'HL####'},
-{c:'DL',n:'델타항공',cs:'DELTA',b:'#f8f8f8',t:'#c8102e',f:'#0a1f44',T:2,w:4,ty:['A359','A339'],d:['ATL','DTW','SEA'],r:'N###DZ'},
-{c:'UA',n:'유나이티드항공',cs:'UNITED',b:'#f4f6f8',t:'#0b2a57',f:'#1f6fd1',T:1,w:2,ty:['B789'],d:['SFO'],r:'N###UA'},
-{c:'JL',n:'일본항공',cs:'JAPAN AIR',b:'#fbfbfb',t:'#ffffff',f:'#d7001d',T:1,w:3,ty:['B788'],d:['NRT'],r:'JA###J'},
-{c:'CX',n:'캐세이퍼시픽',cs:'CATHAY',b:'#f4f6f5',t:'#00645a',f:'#00645a',T:1,w:3,ty:['A333','A359'],d:['HKG'],r:'B-L@@'},
-{c:'SQ',n:'싱가포르항공',cs:'SINGAPORE',b:'#f8f8f8',t:'#12284c',f:'#e1a72b',T:1,w:2,ty:['A359'],d:['SIN'],r:'9V-S@@'},
-{c:'EK',n:'에미레이트항공',cs:'EMIRATES',b:'#f8f8f8',t:'#d71921',f:'#2f8f3a',T:1,w:2,ty:['A388','B77W'],d:['DXB'],r:'A6-E@@'},
-{c:'AF',n:'에어프랑스',cs:'AIRFRANS',b:'#f8f8f8',t:'#0a2a6e',f:'#e2001a',T:2,w:2,ty:['B77W'],d:['CDG'],r:'F-G@@@'},
-{c:'KL',n:'KLM',cs:'KLM',b:'#3fb0e5',t:'#3fb0e5',f:'#0b3a77',T:2,w:2,ty:['B789'],d:['AMS'],r:'PH-B@@'},
-{c:'MU',n:'중국동방항공',cs:'CHINA EASTERN',b:'#f8f8f8',t:'#c8102e',f:'#13317a',T:1,w:3,ty:['A333','A321'],d:['PVG'],r:'B-####'},
-{c:'VN',n:'베트남항공',cs:'VIET NAM AIRLINES',b:'#f8f8f8',t:'#00687e',f:'#d4a84b',T:1,w:3,ty:['A359','A321','B789'],d:['HAN','SGN'],r:'VN-A###'}];
+const AB={KE:['대한항공','KOREAN AIR','#9fd2f1','#f6f9fb','#1d5fa8','HL####'],OZ:['아시아나항공','ASIANA','#eef0f2','#7a7c80','#c9a14a','HL####'],'7C':['제주항공','JEJU AIR','#fbfbfb','#f26522','#f26522','HL####'],
+ LJ:['진에어','JIN AIR','#fbfbfb','#a6c93a','#5a3b8c','HL####'],TW:['티웨이항공','TWAY AIR','#fbfbfb','#d6001c','#d6001c','HL####'],BX:['에어부산','AIR BUSAN','#fbfbfb','#1f4e9c','#4fb3e8','HL####'],
+ YP:['에어프레미아','AIR PREMIA','#fbfbfb','#0b2d6b','#0b2d6b','HL####'],ZE:['이스타항공','EASTAR','#fbfbfb','#d7282f','#3a3a3a','HL####'],RS:['에어서울','AIR SEOUL','#fbfbfb','#2bb7a9','#2bb7a9','HL####'],
+ RF:['에어로케이','AEROK','#fbfbfb','#2f4aa0','#2f4aa0','HL####'],DL:['델타항공','DELTA','#f8f8f8','#c8102e','#0a1f44','N###DZ'],UA:['유나이티드항공','UNITED','#f4f6f8','#0b2a57','#1f6fd1','N###UA'],
+ JL:['일본항공','JAPAN AIR','#fbfbfb','#ffffff','#d7001d','JA###J'],NH:['전일본공수','ALL NIPPON','#f8f8f8','#13448f','#13448f','JA###A'],CX:['캐세이퍼시픽','CATHAY','#f4f6f5','#00645a','#00645a','B-L@@'],
+ SQ:['싱가포르항공','SINGAPORE','#f8f8f8','#12284c','#e1a72b','9V-S@@'],EK:['에미레이트항공','EMIRATES','#f8f8f8','#d71921','#2f8f3a','A6-E@@'],AF:['에어프랑스','AIRFRANS','#f8f8f8','#0a2a6e','#e2001a','F-G@@@'],
+ KL:['KLM','KLM','#3fb0e5','#3fb0e5','#0b3a77','PH-B@@'],MU:['중국동방항공','CHINA EASTERN','#f8f8f8','#c8102e','#13317a','B-####'],CI:['중화항공','DYNASTY','#f8f8f8','#d98aa5','#173c87','B-18###'],
+ VN:['베트남항공','VIET NAM AIRLINES','#f8f8f8','#00687e','#d4a84b','VN-A###']};
+/* per airport: [airline, weight, ICN terminal, types, destinations] */
+const MIX={
+ ICN:[['KE',22,2,'B77W A333 B789 A21N B738 A388 B748','NRT KIX LAX JFK CDG SIN BKK DAD SYD ATL'],['OZ',14,1,'A359 A333 A321 B772 A388','NRT KIX FRA SFO HAN PVG TPE LAX'],['7C',8,1,'B738 B38M','FUK KIX CEB DAD GUM BKK'],
+  ['LJ',6,2,'B738 B772','GUM OKA CRK DAD TPE'],['TW',6,1,'B738 A333','FUK CTS DAD SYD BKK'],['BX',4,1,'A321 A21N','CEB DAD KIX'],['YP',3,1,'B789','LAX EWR HNL'],['DL',4,2,'A359 A339','ATL DTW SEA'],
+  ['UA',2,1,'B789','SFO'],['JL',3,1,'B788','NRT'],['CX',3,1,'A333 A359','HKG'],['SQ',2,1,'A359','SIN'],['EK',2,1,'A388 B77W','DXB'],['AF',2,2,'B77W','CDG'],['KL',2,2,'B789','AMS'],
+  ['MU',3,1,'A333 A321','PVG'],['VN',3,1,'A359 A321 B789','HAN SGN']],
+ GMP:[['KE',12,0,'A333 B77W A21N B738 BCS3','CJU PUS USN HND KIX SHA'],['OZ',9,0,'A321 A333 A21N','CJU KWJ HND KIX SHA'],['7C',7,0,'B738 B38M','CJU PUS KIX'],['LJ',5,0,'B738','CJU PUS'],
+  ['TW',5,0,'B738 A333','CJU TSA'],['BX',4,0,'A321 A21N','PUS CJU'],['ZE',4,0,'B738','CJU TSA'],['JL',2,0,'B788','HND'],['NH',2,0,'B788','HND'],['MU',2,0,'A333','SHA'],['CI',2,0,'A333','TSA']],
+ PUS:[['BX',12,0,'A321 A21N','GMP CJU NRT FUK KIX CTS TPE DAD CEB'],['KE',6,0,'A21N B738 BCS3 A333','GMP CJU NRT BKK'],['7C',5,0,'B738 B38M','CJU FUK DAD CEB'],['LJ',4,0,'B738','GMP CJU FUK DAD'],
+  ['TW',3,0,'B738','CJU FUK TPE'],['ZE',2,0,'B738','GMP CJU'],['VN',2,0,'A321','HAN SGN'],['MU',1,0,'A321','PVG']],
+ CJU:[['7C',10,0,'B738 B38M','GMP PUS CJJ TAE KWJ'],['KE',9,0,'A333 B77W A21N B738 BCS3','GMP PUS TAE ICN'],['OZ',7,0,'A321 A333 A21N','GMP KWJ CJJ'],['LJ',6,0,'B738 B772','GMP PUS CJJ TAE'],
+  ['TW',6,0,'B738 A333','GMP TAE CJJ KWJ'],['BX',3,0,'A321','PUS GMP'],['ZE',4,0,'B738','GMP CJJ'],['RS',2,0,'A321','GMP'],['RF',2,0,'A320','CJJ'],['MU',2,0,'A321','PVG']]};
+/* airports. Every map is drawn with its runways vertical: arrivals land upward from the south edge (y 2400 → 1330), departures roll upward from y 1392.
+   SX side: arr/dep runway x, dt/at outbound/inbound taxiway x, ex/hx exit and hold-short x, lx line-up x; one = single runway shared by arrivals and departures */
+const okDI=(a,g)=>!g.grp||a.d.some(c=>DOM.has(c)===(g.grp==='D'));
+const APS={
+ ICN:{code:'ICN',name:'인천국제공항',short:'인천',twr:'Incheon',depc:'Incheon Departure',hd:340,up:'북쪽',down:'남쪽',bg:'#1f6491',box:[800,945,1360,1450],spawn:[13,10],occ:.62,
+  SX:{W:{arr:230,dep:400,dt:460,at:500,ex:300,hx:372,lx:430,A:'34L',Dp:'34R',Ar:'16R',Dr:'16L',tw:'R',ta:'S'},E:{arr:1370,dep:1200,dt:1140,at:1100,ex:1300,hx:1228,lx:1170,A:'33R',Dp:'33L',Ar:'15L',Dr:'15R',tw:'A',ta:'B'}},
+  rwx:[230,400,1200,1370],twx:[460,500,1100,1140],
+  gates(add){const sd=x=>x<800?'W':'E';for(let i=0;i<9;i++)add('T2',231+i*2,640+i*45,422,0,1,sd(640+i*45));
+   for(let i=0;i<9;i++){add('탑승동',101+i*2,620+i*45,760,0,-1,sd(620+i*45));add('탑승동',102+i*2,620+i*45,800,0,1,sd(620+i*45))}
+   for(let i=0;i<13;i++){const a=(-146+i*112/12)*PI/180,x=800+322*Math.cos(a);add('T1',2+i*3,x,1500+322*Math.sin(a),Math.cos(a),Math.sin(a),sd(x))}},
+  ok:(a,g)=>a.T===2?g.term==='T2':g.term!=='T2',
+  ground:t=>icnGround(t),terminals:f=>icnTerminals(f),labels:(lab,c)=>{lab(820,376,'제2여객터미널',c,13);lab(800,780,'탑승동',c,12);lab(800,1300,'제1여객터미널',c,13);lab(800,1590,'교통센터',c,11);
+   lab(-220,900,'서해','#bfe0f5',16);lab(1640,1440,'영종도','#33502a',14);lab(1720,1735,'공항철도 · 영종대교 방면','#fff',11)}},
+ GMP:{code:'GMP',name:'김포국제공항',short:'김포',twr:'Gimpo',depc:'Seoul Departure',hd:320,up:'북서쪽',down:'남동쪽',bg:'#cfc8b8',box:[1070,900,1050,1420],spawn:[20,12],occ:.55,
+  SX:{E:{arr:1370,dep:1200,dt:1140,at:1100,ex:1300,hx:1228,lx:1170,A:'32R',Dp:'32L',Ar:'14L',Dr:'14R',tw:'B',ta:'A'}},
+  rwx:[1200,1370],twx:[1100,1140],
+  gates(add){for(let i=0;i<9;i++)add('국내선',1+i,1000,380+i*46,1,0,'E','D');for(let i=0;i<7;i++)add('국제선',31+i,1000,960+i*46,1,0,'E','I')},
+  ok:okDI,field:[600,230,960,1290],apron:[1000,330,105,1000],bld:[[880,340,120,460,'국내선'],[880,920,120,380,'국제선']],lots:[[730,440,130,260],[730,1000,130,220]],
+  roads:[[[700,-900],[700,2900]],[[700,860],[880,860]],[[1640,-900],[1640,2900]]],water:[[[1950,-900],[2300,-900],[2500,2900],[2150,2900]]],hills:[[-350,300,280]],
+  lbl:[[2210,700,'한강','#e3f1fb',16],[300,1000,'김포 시내','#4a4536',14],[1820,1750,'서울 방면','#4a4536',13]]},
+ PUS:{code:'PUS',name:'김해국제공항',short:'김해',twr:'Gimhae',depc:'Gimhae Departure',hd:360,up:'북쪽',down:'남쪽',bg:'#cfc8b8',box:[490,900,1050,1420],spawn:[20,12],occ:.55,
+  SX:{W:{arr:230,dep:400,dt:460,at:500,ex:300,hx:372,lx:430,A:'36L',Dp:'36R',Ar:'18R',Dr:'18L',tw:'P',ta:'Q'}},
+  rwx:[230,400],twx:[460,500],
+  gates(add){for(let i=0;i<8;i++)add('국내선',1+i,600,380+i*46,-1,0,'W','D');for(let i=0;i<8;i++)add('국제선',21+i,600,920+i*46,-1,0,'W','I')},
+  ok:okDI,field:[60,230,880,1290],apron:[495,330,105,1000],bld:[[600,340,120,430,'국내선'],[600,880,120,410,'국제선']],lots:[[740,430,130,280],[740,980,130,250]],
+  roads:[[[900,-900],[900,2900]],[[720,860],[900,860]],[[20,-900],[20,2900]]],water:[[[-650,-900],[-250,-900],[-150,2900],[-600,2900]]],hills:[[1400,350,380],[1650,1250,460]],
+  lbl:[[-420,700,'낙동강','#e3f1fb',16],[1150,1700,'부산 시내 방면','#4a4536',13],[1450,700,'신어산','#33502a',13]]},
+ CJU:{code:'CJU',name:'제주국제공항',short:'제주',twr:'Jeju',depc:'Jeju Departure',hd:70,up:'동쪽',down:'서쪽',bg:'#c9c8b4',box:[480,900,1050,1420],spawn:[30,15],occ:.45,
+  SX:{W:{arr:330,dep:330,dt:440,at:480,ex:372,hx:400,lx:400,A:'07',Dp:'07',Ar:'25',Dr:'25',tw:'C',ta:'D',one:1}},
+  rwx:[330],twx:[440,480],
+  gates(add){for(let i=0;i<17;i++)add('여객터미널',1+i,600,440+i*48,-1,0,'W')},
+  ok:()=>true,field:[60,230,880,1290],apron:[475,330,125,1000],bld:[[600,410,130,830,'여객터미널']],lots:[[760,450,140,350],[760,900,140,350]],
+  roads:[[[930,-900],[930,2900]],[[730,860],[930,860]]],water:[[[-1400,-900],[700,-900],[-300,800],[-1400,1900]]],hills:[[1750,1900,620]],
+  extra(){ctx.fillStyle='#3a4047';ctx.save();ctx.translate(245,500);ctx.rotate(PI/3);ctx.fillRect(-10,-170,20,340);ctx.fillStyle='#f4f4f0';for(let y=-150;y<140;y+=34)ctx.fillRect(-.6,y,1.2,18);ctx.restore()},
+  xlbl:[[110,577,'13'],[380,421,'31']],
+  lbl:[[-520,250,'제주 앞바다','#e3f1fb',16],[1300,700,'제주 시내','#4a4536',14],[1600,1550,'한라산 방면','#33502a',13]]}};
+const AP=APS[(new URLSearchParams(location.search).get('ap')||'').toUpperCase()]||APS.ICN;
+const AL=MIX[AP.code].map(([c,w,T,ty,d])=>{const b=AB[c];return{c,n:b[0],cs:b[1],b:b[2],t:b[3],f:b[4],r:b[5],w,T,ty:ty.split(' '),d:d.split(' ')}});
 const WSUM=AL.reduce((s,a)=>s+a.w,0);
 const pickAL=()=>{let x=R()*WSUM;for(const a of AL){x-=a.w;if(x<=0)return a}return AL[0]};
 const mkReg=t=>t.replace(/#/g,()=>rnd(10)).replace(/@/g,()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[rnd(24)]).replace('Z','L');
 const ST={board:'탑승 중',push:'푸시백',start:'엔진 시동',taxi:'활주로로 지상 이동',hold:'활주로 진입 대기',lineup:'활주로 진입',luaw:'이륙 대기',roll:'이륙 활주',climb:'상승 중',final:'최종 접근',rollout:'착륙 감속',exit:'활주로 이탈',holdx:'활주로 횡단 대기',cross:'활주로 횡단',taxiin:'게이트로 이동',parked:'도착 · 하기 중'};
 const SPD={push:5,taxi:18,lineup:13,exit:14,cross:16,taxiin:16};
-const SX={W:{arr:230,dep:400,dt:460,at:500,ex:300,hx:372,lx:430,A:'34L',Dp:'34R',tw:'R',ta:'S'},E:{arr:1370,dep:1200,dt:1140,at:1100,ex:1300,hx:1228,lx:1170,A:'33R',Dp:'33L',tw:'A',ta:'B'}};
+const SX=AP.SX;
 /* gates: anchor on building edge, outward unit vector */
 const G=[];
-const addG=(term,num,x,y,ux,uy)=>G.push({term,num,x,y,ux,uy,qx:x+ux*75,qy:y+uy*75,side:x<800?'W':'E',occ:null});
-for(let i=0;i<9;i++)addG('T2',231+i*2,640+i*45,422,0,1);
-for(let i=0;i<9;i++){addG('탑승동',101+i*2,620+i*45,760,0,-1);addG('탑승동',102+i*2,620+i*45,800,0,1)}
-for(let i=0;i<13;i++){const a=(-146+i*112/12)*PI/180;addG('T1',2+i*3,800+322*Math.cos(a),1500+322*Math.sin(a),Math.cos(a),Math.sin(a))}
+const addG=(term,num,x,y,ux,uy,side,grp)=>G.push({term,num,x,y,ux,uy,qx:x+ux*75,qy:y+uy*75,side,grp,occ:null});
+AP.gates(addG);
 const park=(g,p)=>({x:g.x+g.ux*(p.L/2+6),y:g.y+g.uy*(p.L/2+6)});
 const pushN=(g,p)=>[{x:g.qx,y:g.qy,rev:1,st:'start'}];
 const taxiN=g=>{const s=SX[g.side];return[{x:s.dt,y:g.qy},{x:s.dt,y:1440,st:'hold'}]};
@@ -161,19 +205,21 @@ const lineN=sd=>{const s=SX[sd];return[{x:s.lx,y:1440},{x:s.dep,y:1412},{x:s.dep
 const exitN=sd=>{const s=SX[sd];return[{x:s.ex,y:868},{x:s.hx,y:860,st:'holdx'}]};
 const crossN=(g,p)=>{const s=SX[g.side],k=park(g,p);return[{x:s.at,y:860,st:'taxiin'},{x:s.at,y:g.qy},{x:g.qx,y:g.qy},{x:k.x,y:k.y,st:'parked'}]};
 const kst=(sec)=>{const d=new Date(Date.now()+9*3600e3);const h=String(d.getUTCHours()).padStart(2,'0'),m=String(d.getUTCMinutes()).padStart(2,'0');return sec?h+':'+m+':'+String(d.getUTCSeconds()).padStart(2,'0'):h+':'+m};
-const wind=()=>`wind ${300+rnd(5)*10} degrees ${6+rnd(8)} knots`;
+const wind=()=>`wind ${String((AP.hd+320+rnd(5)*10)%360||360).padStart(3,'0')} degrees ${6+rnd(8)} knots`;
 const P=[],RADIO=[],AWAY=[];let uid=0,sel=null;
 let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem('tinyicn-seen')||'[]'))}catch(e){}
 function say(p,w,x){const e={t:kst(),w,x,fn:p.fn};p.log.push(e);RADIO.push(e);if(RADIO.length>40)RADIO.shift();if(p.log.length>30)p.log.shift()}
-function newFlight(p){const a=p.a;const n=a.c==='KE'||a.c==='OZ'?(R()<.4?String(rnd(90)+10).padStart(3,'0'):String(rnd(900)+100)):String(rnd(900)+100);p.fn=a.c+n;p.cs=a.cs+' '+Number(n);p.d=pick(a.d);p.log=[];p.handoff=0}
-function mk(a,dir){const ty=pick(a.ty);const p={id:++uid,a,dir,ty,L:TY[ty][0],S:TY[ty][1],reg:mkReg(a.r),x:0,y:0,h:0,v:0,alt:0,st:'',path:[],tm:0,bt:0,ghost:0};newFlight(p);return p}
-const termOK=(a,g)=>a.T===2?g.term==='T2':g.term!=='T2';
+function newFlight(p){const a=p.a;const n=a.c==='KE'||a.c==='OZ'?(R()<.4?String(rnd(90)+10).padStart(3,'0'):String(rnd(900)+100)):String(rnd(900)+100);p.fn=a.c+n;p.cs=a.cs+' '+Number(n);const g=p.gate,ds=g&&g.grp?a.d.filter(c=>DOM.has(c)===(g.grp==='D')):a.d;p.d=pick(ds.length?ds:a.d);p.log=[];p.handoff=0}
+function mk(a,dir,g){const ty=pick(a.ty);const p={id:++uid,a,dir,gate:g,ty,L:TY[ty][0],S:TY[ty][1],reg:mkReg(a.r),x:0,y:0,h:0,v:0,alt:0,st:'',path:[],tm:0,bt:0,ghost:0};newFlight(p);return p}
+const termOK=(a,g)=>AP.ok(a,g);
 function setSide(p){const s=SX[p.gate.side];p.side=p.gate.side;p.arw=s.A;p.drw=s.Dp}
-function addParked(g,a,tm){const p=mk(a,'dep');p.gate=g;g.occ=p;setSide(p);const k=park(g,p);p.x=k.x;p.y=k.y;p.h=Math.atan2(-g.uy,-g.ux);p.st='board';p.tm=tm;P.push(p);return p}
+function addParked(g,a,tm){const p=mk(a,'dep',g);g.occ=p;setSide(p);const k=park(g,p);p.x=k.x;p.y=k.y;p.h=Math.atan2(-g.uy,-g.ux);p.st='board';p.tm=tm;P.push(p);return p}
 function spawnArr(y){const free=G.filter(g=>!g.occ);if(free.length<3)return;const a=pickAL();const c=free.filter(g=>termOK(a,g));if(!c.length)return;const g=pick(c);const s=SX[g.side];
  if(P.some(q=>q.st==='final'&&q.arw===s.A&&q.y>(y||2400)-650))return;
- const p=mk(a,'arr');p.gate=g;g.occ=p;setSide(p);p.x=s.arr;p.y=y||2400;p.h=-PI/2;p.v=62;p.st='final';p.alt=1;P.push(p);
- say(p,'PLT',`Incheon Tower, ${p.cs}, ILS runway ${p.arw}`);say(p,'TWR',`${p.cs}, runway ${p.arw}, ${wind()}, cleared to land`)}
+ if(s.one&&P.some(q=>q.dir==='dep'&&q.drw===s.Dp&&(q.st==='lineup'||q.st==='luaw'||q.st==='roll'))){arrWait=1;return false}
+ arrWait=0;
+ const p=mk(a,'arr',g);g.occ=p;setSide(p);p.x=s.arr;p.y=y||2400;p.h=-PI/2;p.v=62;p.st='final';p.alt=1;P.push(p);
+ say(p,'PLT',`${AP.twr} Tower, ${p.cs}, ILS runway ${p.arw}`);say(p,'TWR',`${p.cs}, runway ${p.arw}, ${wind()}, cleared to land`)}
 function enter(p,st){p.st=st;
  if(st==='start'){p.gate.occ=null;p.tm=3;p.v=0}
  else if(st==='hold'||st==='holdx'){p.v=0}
@@ -190,8 +236,8 @@ function follow(p,dt,vt){const n=p.path[0];if(!n)return;const dx=n.x-p.x,dy=n.y-
  if(d>.5){let hd=Math.atan2(dy,dx);if(n.rev)hd+=PI;p.h=turn(p.h,hd,dt*2.2)}
  const step=p.v*dt;if(step>=d){p.x=n.x;p.y=n.y;p.path.shift();if(n.st)enter(p,n.st)}else if(d>0){p.x+=dx/d*step;p.y+=dy/d*step}}
 const clearAt=(x,y,me)=>!P.some(q=>q!==me&&q.alt<.05&&q.st!=='board'&&q.st!=='parked'&&Math.hypot(q.x-x,q.y-y)<50);
-function depart(p){const b=CO[p.d];p.tot=gcd(CO.ICN,b)*NM;p.flown=1.5;p.ft=altFt(p);p.gs=kts(p);p.vs=2200;
- p.cr=p.tot>3000?37000+rnd(2)*2000:p.tot>800?35000+rnd(2)*2000:31000+rnd(2)*2000;p.cg=p.tot>3000?480+rnd(30):430+rnd(30);p.pos=CO.ICN;p.trk=brg(CO.ICN,b);
+function depart(p){const b=CO[p.d];p.tot=gcd(CO[AP.code],b)*NM;p.flown=1.5;p.ft=altFt(p);p.gs=kts(p);p.vs=2200;
+ p.cr=p.tot>3000?37000+rnd(2)*2000:p.tot>800?35000+rnd(2)*2000:31000+rnd(2)*2000;p.cg=p.tot>3000?480+rnd(30):430+rnd(30);p.pos=CO[AP.code];p.trk=brg(CO[AP.code],b);
  AWAY.push(p);if(AWAY.length>30){const i=AWAY.findIndex(q=>q.landed&&q!==sel);AWAY.splice(i<0?0:i,1)}}
 function fly(p,dt){if(p.landed)return;const b=CO[p.d],rem=p.tot-p.flown,desc=rem*1000/3;
  if(p.ft>desc+50){const nf=Math.max(0,desc);p.vs=(nf-p.ft)/dt*60;p.ft=nf}else if(p.ft<p.cr){const nf=Math.min(p.cr,desc,p.ft+2200/60*dt);p.vs=(nf-p.ft)/dt*60;p.ft=nf}else p.vs=0;
@@ -200,34 +246,34 @@ function fly(p,dt){if(p.landed)return;const b=CO[p.d],rem=p.tot-p.flown,desc=rem
  let g=p.ft<10000?250:250+(p.cg-250)*Math.min(1,(p.ft-10000)/Math.max(1,p.cr-10000));if(p.tod&&rem<15)g=140+rem*7;
  p.gs+=Math.max(-4*dt,Math.min(4*dt,g-p.gs));p.flown+=p.gs*dt/3600;
  if(p.flown>=p.tot){p.landed=1;p.flown=p.tot;p.ft=0;p.gs=0;p.vs=0;p.pos=b;p.ldt=kst();say(p,'SYS',`${D[p.d]} 도착`);return}
- p.pos=gci(CO.ICN,b,p.flown/p.tot);p.trk=brg(p.pos,b)}
+ p.pos=gci(CO[AP.code],b,p.flown/p.tot);p.trk=brg(p.pos,b)}
 function kts(p){const v=p.v;switch(p.st){case'push':case'taxi':case'lineup':case'exit':case'cross':case'taxiin':return v*1.1;case'roll':case'rollout':return v*2.5;case'final':return v*2.4;case'climb':return Math.min(250,150+(p.airT||0)*8);default:return 0}}
 function altFt(p){if(p.st==='final')return Math.max(0,(p.y-1330)*.585);if(p.st==='climb')return(p.airT||0)*36.7;return 0}
-let spawnT=4;
+let spawnT=4,arrWait=0;
 function step(dt){
- spawnT-=dt;if(spawnT<=0){spawnArr();spawnT=13+R()*10}
+ spawnT-=dt;if(spawnT<=0){spawnT=spawnArr()===false?2:AP.spawn[0]+R()*AP.spawn[1]}
  for(const p of AWAY)fly(p,dt);
  for(const p of [...P]){const s=SX[p.side];
   switch(p.st){
   case'board':p.tm-=dt;if(p.tm<=0&&clearAt(p.gate.qx,p.gate.qy,p)){p.st='push';p.path=pushN(p.gate,p);say(p,'GND',`${p.cs}, push and start approved`);say(p,'PLT',`Push and start approved, ${p.cs}`)}break;
   case'push':case'taxi':case'lineup':case'exit':case'cross':case'taxiin':follow(p,dt,blocked(p,dt)?0:SPD[p.st]);break;
   case'start':p.tm-=dt;if(p.tm<=0){p.st='taxi';p.path=taxiN(p.gate);say(p,'GND',`${p.cs}, runway ${p.drw}, taxi via ${s.tw}, hold short runway ${p.drw}`);say(p,'PLT',`Runway ${p.drw} via ${s.tw}, hold short, ${p.cs}`)}break;
-  case'hold':if(!P.some(q=>q!==p&&q.drw===p.drw&&(q.st==='lineup'||q.st==='luaw'||(q.st==='roll'&&q.y>950)||q.st==='cross'))){p.st='lineup';p.path=lineN(p.side);say(p,'TWR',`${p.cs}, runway ${p.drw}, line up and wait`);say(p,'PLT',`Line up and wait runway ${p.drw}, ${p.cs}`)}break;
+  case'hold':if(!P.some(q=>q!==p&&q.drw===p.drw&&(q.st==='lineup'||q.st==='luaw'||(q.st==='roll'&&q.y>950)||q.st==='cross')||(s.one&&q.arw===p.drw&&(q.st==='final'||q.st==='rollout')))&&!(s.one&&arrWait)){p.st='lineup';p.path=lineN(p.side);say(p,'TWR',`${p.cs}, runway ${p.drw}, line up and wait`);say(p,'PLT',`Line up and wait runway ${p.drw}, ${p.cs}`)}break;
   case'luaw':p.tm-=dt;if(p.tm<=0&&!P.some(q=>q.st==='cross'&&q.drw===p.drw)){p.st='roll';p.tko=kst();p.h=-PI/2;say(p,'TWR',`${p.cs}, ${wind()}, runway ${p.drw}, cleared for takeoff`);say(p,'PLT',`Cleared for takeoff runway ${p.drw}, ${p.cs}`)}break;
   case'roll':p.v+=6*dt;p.y-=p.v*dt;p.h=turn(p.h,-PI/2,dt);if(p.v>60)p.st='climb';break;
-  case'climb':p.airT=(p.airT||0)+dt;p.v=Math.min(150,p.v+5*dt);p.y-=p.v*dt;p.alt=Math.min(1,p.alt+dt*.2);if(p.alt>.45&&!p.handoff){p.handoff=1;say(p,'TWR',`${p.cs}, contact Incheon Departure, good day`);say(p,'PLT',`Departure, ${p.cs}, good day`)}
+  case'climb':p.airT=(p.airT||0)+dt;p.v=Math.min(150,p.v+5*dt);p.y-=p.v*dt;p.alt=Math.min(1,p.alt+dt*.2);if(p.alt>.45&&!p.handoff){p.handoff=1;say(p,'TWR',`${p.cs}, contact ${AP.depc}, good day`);say(p,'PLT',`Departure, ${p.cs}, good day`)}
    if(p.y<-500){p.gone=1;P.splice(P.indexOf(p),1);depart(p)}break;
   case'final':p.y-=p.v*dt;p.alt=Math.max(0,Math.min(1,(p.y-1330)/950));if(p.y<=1330){p.st='rollout';p.alt=0}break;
-  case'rollout':p.v=Math.max(16,p.v-3.93*dt);p.y-=p.v*dt;if(p.y<=905){p.st='exit';p.path=exitN(p.side);say(p,'TWR',`${p.cs}, vacate via ${s.ta}3, hold short runway ${p.drw}, contact Ground`)}break;
-  case'holdx':if(!P.some(q=>q.drw===p.drw&&q.st==='roll'&&q.y>760)){p.st='cross';p.path=crossN(p.gate,p);say(p,'GND',`${p.cs}, cross runway ${p.drw}, taxi to stand ${p.gate.num} via ${s.ta}`);say(p,'PLT',`Cross ${p.drw}, stand ${p.gate.num}, ${p.cs}`)}break;
+  case'rollout':p.v=Math.max(16,p.v-3.93*dt);p.y-=p.v*dt;if(p.y<=905){p.st='exit';p.path=exitN(p.side);say(p,'TWR',s.one?`${p.cs}, vacate via ${s.ta}3, contact Ground`:`${p.cs}, vacate via ${s.ta}3, hold short runway ${p.drw}, contact Ground`)}break;
+  case'holdx':if(!P.some(q=>q.drw===p.drw&&q.st==='roll'&&q.y>760)){p.st='cross';p.path=crossN(p.gate,p);if(s.one){say(p,'GND',`${p.cs}, taxi to stand ${p.gate.num} via ${s.ta}`);say(p,'PLT',`Stand ${p.gate.num} via ${s.ta}, ${p.cs}`)}else{say(p,'GND',`${p.cs}, cross runway ${p.drw}, taxi to stand ${p.gate.num} via ${s.ta}`);say(p,'PLT',`Cross ${p.drw}, stand ${p.gate.num}, ${p.cs}`)}}break;
   case'parked':p.tm-=dt;if(p.tm<=0){p.dir='dep';newFlight(p);p.st='board';p.tm=30+R()*60;say(p,'GND',`${p.fn} 출발편으로 전환, ${D[p.d]}행`)}break;}}}
 /* initial traffic */
-for(const g of G)if(R()<.62){let a;do a=pickAL();while(!termOK(a,g));addParked(g,a,4+R()*260)}
+for(const g of G)if(R()<AP.occ){let a,k=0;do a=pickAL();while(!termOK(a,g)&&++k<60);if(termOK(a,g))addParked(g,a,4+R()*260)}
 spawnArr(1900);spawnArr(2350);
 /* ---------- view ---------- */
 const cv=document.getElementById('map'),ctx=cv.getContext('2d');
-let DPR=1,CW=0,CH=0;const cam={x:800,y:950,s:.3};
-function fit(){cam.s=Math.max(.12,Math.min(CW/1360,CH/1450)*.98);cam.x=800;cam.y=(CW/CH>1)?930:960}
+let DPR=1,CW=0,CH=0;const cam={x:AP.box[0],y:AP.box[1],s:.3};
+function fit(){const b=AP.box;cam.s=Math.max(.12,Math.min(CW/b[2],CH/b[3])*.98);cam.x=b[0];cam.y=b[1]}
 function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);const first=!CW;CW=r.width;CH=r.height;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);if(first)fit()}
 const cro=new ResizeObserver(resize);cro.observe(cv);
 const toS=(x,y)=>[(x-cam.x)*cam.s+CW/2,(y-cam.y)*cam.s+CH/2];
@@ -242,12 +288,12 @@ const U1=RL[2],UT=RL[4];
 const LEGS=[[0,U1,22],[U1,U1,6],[U1,UT,24],[UT,UT,7],[UT,U1,24],[U1,U1,6],[U1,0,22],[0,0,10]];const LT=LEGS.reduce((s,l)=>s+l[2],0);
 function trainU(t){let x=t%LT;for(const l of LEGS){if(x<=l[2])return l[0]+(l[1]-l[0])*(x/l[2]);x-=l[2]}return 0}
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
-function terminals(fill){ctx.fillStyle=fill;ctx.strokeStyle=fill;
+function icnTerminals(fill){ctx.fillStyle=fill;ctx.strokeStyle=fill;
  rr(610,330,420,92,18);ctx.fill();rr(590,760,420,40,14);ctx.fill();ctx.beginPath();ctx.ellipse(800,780,52,34,0,0,2*PI);ctx.fill();
  ctx.lineWidth=44;ctx.beginPath();ctx.arc(800,1500,300,-150*PI/180,-30*PI/180);ctx.stroke();
  ctx.lineWidth=36;ctx.beginPath();ctx.arc(800,1500,245,-138*PI/180,-42*PI/180);ctx.stroke();
  ctx.beginPath();ctx.arc(800,1590,36,0,2*PI);ctx.fill()}
-function ground(t){const W=4;
+function icnGround(t){const W=4;
  ctx.fillStyle='#b9a888';ctx.save();landPath();ctx.lineWidth=110;ctx.strokeStyle='#a99b7f';ctx.stroke();ctx.fillStyle='#a9c58c';ctx.fill();ctx.restore();
  ctx.fillStyle='#b6cf98';rr(150,250,1300,1260,40);ctx.fill();
  /* roads, parking */
@@ -278,7 +324,7 @@ function ground(t){const W=4;
  ctx.strokeStyle='#5b6670';ctx.lineWidth=5;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(RAIL[0][0],RAIL[0][1]+14);ctx.lineTo(RAIL[1][0],RAIL[1][1]+14);ctx.lineTo(RAIL[2][0],RAIL[2][1]);ctx.stroke();
  ctx.strokeStyle='rgba(60,80,100,.45)';ctx.lineWidth=3;ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(800,1590);ctx.lineTo(800,300);ctx.stroke();ctx.setLineDash([]);
  /* terminals */
- ctx.save();ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowOffsetX=4*cam.s*DPR;ctx.shadowOffsetY=6*cam.s*DPR;ctx.shadowBlur=0;terminals('#eef2f5');ctx.restore();
+ ctx.save();ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowOffsetX=4*cam.s*DPR;ctx.shadowOffsetY=6*cam.s*DPR;ctx.shadowBlur=0;icnTerminals('#eef2f5');ctx.restore();
  ctx.strokeStyle='#c3cdd6';ctx.lineWidth=1.5;ctx.beginPath();for(let x=640;x<1010;x+=30){ctx.moveTo(x,340);ctx.lineTo(x,412)}ctx.stroke();
  ctx.beginPath();ctx.arc(800,1500,300,-148*PI/180,-32*PI/180);ctx.stroke();
  /* jet bridges */
@@ -288,6 +334,34 @@ function ground(t){const W=4;
  /* train */
  const u=trainU(t),a=railAt(u),b=railAt(Math.max(0,Math.min(UT,u+(u>U1?-1:1)*36)));const under=u>U1+2;
  ctx.globalAlpha=under?.4:1;ctx.strokeStyle='#0b62b0';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(a[0],a[1]+(u<U1?14*(1-u/U1):0));ctx.lineTo(b[0],b[1]+(u<U1?14*(1-u/U1):0));ctx.stroke();ctx.globalAlpha=1}
+/* generic small airport: city blocks, river or sea, one terminal side */
+const BLK=[],LCARS=[];{let s=11;const sr=()=>(s=s*16807%2147483647)/2147483647,f=AP.field||[0,0,0,0],C=['#d9d3c4','#c9c2b1','#e2ddd0','#bfb9aa','#d3cec2','#c8ccc4'];
+ for(let x=-1400;x<3000;x+=80)for(let y=-900;y<2900;y+=80){if(x>f[0]-60&&x<f[0]+f[2]&&y>f[1]-60&&y<f[1]+f[3])continue;if(sr()<.85)BLK.push([x+6,y+6,48+sr()*20,48+sr()*20,C[Math.floor(sr()*C.length)]])}
+ for(const l of AP.lots||[])for(let x=l[0]+4;x<l[0]+l[2]-9;x+=13.5)for(let y=l[1]+6;y<l[1]+l[3]-6;y+=14)if(sr()<.7)LCARS.push([x,y,['#e9ecef','#2b2f36','#8c96a0','#b23a3a','#3c6fa8','#d9d4c8'][Math.floor(sr()*6)]])}
+function genTerminals(fill){ctx.fillStyle=fill;for(const b of AP.bld){rr(b[0],b[1],b[2],b[3],16);ctx.fill()}}
+function genGround(t){const c=AP;
+ for(const b of BLK){ctx.fillStyle=b[4];ctx.fillRect(b[0],b[1],b[2],b[3])}
+ ctx.fillStyle='#8fae76';for(const m of c.hills||[]){ctx.beginPath();ctx.ellipse(m[0],m[1],m[2],m[2]*.7,0,0,2*PI);ctx.fill()}
+ ctx.fillStyle='#3f7fae';for(const w of c.water||[]){ctx.beginPath();w.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill()}
+ ctx.fillStyle='#b6cf98';rr(...c.field,40);ctx.fill();
+ ctx.strokeStyle='#8e959c';ctx.lineWidth=16;ctx.lineCap='round';for(const r of c.roads||[]){ctx.beginPath();r.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke()}
+ ctx.fillStyle='#b9bec4';for(const l of c.lots||[])ctx.fillRect(l[0],l[1],l[2],l[3]);
+ for(const k of LCARS){ctx.fillStyle=k[2];ctx.fillRect(k[0],k[1],9,5)}
+ ctx.fillStyle='#c4c9ce';rr(...c.apron,16);ctx.fill();
+ ctx.strokeStyle='#9aa1a8';ctx.lineWidth=10;ctx.beginPath();
+ for(const s of Object.values(SX)){for(const x of[s.dt,s.at]){ctx.moveTo(x,310);ctx.lineTo(x,1440)}
+  ctx.moveTo(s.dep,1440);ctx.lineTo(s.at,1440);ctx.moveTo(s.arr,860);ctx.lineTo(s.at,860);ctx.moveTo(s.arr,905);ctx.lineTo(s.ex,868);ctx.moveTo(s.arr,330);ctx.lineTo(s.at,330);
+  if(s.arr!==s.dep){ctx.moveTo(s.arr,1420);ctx.lineTo(s.dep,1420)}}
+ ctx.stroke();ctx.strokeStyle='#e8c23a';ctx.lineWidth=.9;ctx.stroke();
+ ctx.beginPath();for(const g of G){ctx.moveTo(g.x+g.ux*4,g.y+g.uy*4);ctx.lineTo(g.qx,g.qy)}ctx.stroke();
+ c.extra&&c.extra();
+ for(const x of c.rwx){ctx.fillStyle='#3a4047';ctx.fillRect(x-11,290,22,1120);
+  ctx.fillStyle='#f4f4f0';for(let y=330;y<1370;y+=36)ctx.fillRect(x-.6,y,1.2,20);
+  for(let i=0;i<4;i++){ctx.fillRect(x-9+i*2.6,296,1.4,16);ctx.fillRect(x+1.6+i*2.6,296,1.4,16);ctx.fillRect(x-9+i*2.6,1388,1.4,16);ctx.fillRect(x+1.6+i*2.6,1388,1.4,16)}}
+ ctx.save();ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowOffsetX=4*cam.s*DPR;ctx.shadowOffsetY=6*cam.s*DPR;ctx.shadowBlur=0;genTerminals('#eef2f5');ctx.restore();
+ ctx.strokeStyle='#c3cdd6';ctx.lineWidth=1.5;ctx.beginPath();for(const b of c.bld)for(let y=b[1]+30;y<b[1]+b[3]-10;y+=30){ctx.moveTo(b[0]+12,y);ctx.lineTo(b[0]+b[2]-12,y)}ctx.stroke();
+ ctx.strokeStyle='#a7b2bc';ctx.lineWidth=4;ctx.beginPath();for(const g of G){ctx.moveTo(g.x,g.y);ctx.lineTo(g.x+g.ux*10-g.uy*6,g.y+g.uy*10+g.ux*6)}ctx.stroke()}
+if(!AP.ground){AP.ground=genGround;AP.terminals=genTerminals;AP.labels=(lab,col)=>{for(const b of AP.bld)lab(b[0]+b[2]/2,b[1]+b[3]/2,b[4],col,13);for(const l of AP.lbl)lab(...l);for(const l of AP.xlbl||[])lab(l[0],l[1],l[2],'#fff',11)}}
 function plane(p,sh){const L=p.L,S=p.S,w=L*.11,a=p.a,big=p.ty==='A388'||p.ty==='B748';
  const c=k=>sh?'rgba(10,20,30,.28)':k;
  ctx.fillStyle=c('#d3d9df');ctx.beginPath();ctx.moveTo(L*.1,-w*.4);ctx.lineTo(-L*.12,-S/2);ctx.lineTo(-L*.2,-S/2);ctx.lineTo(-L*.12,-w*.4);ctx.lineTo(-L*.12,w*.4);ctx.lineTo(-L*.2,S/2);ctx.lineTo(-L*.12,S/2);ctx.lineTo(L*.1,w*.4);ctx.closePath();ctx.fill();
@@ -300,10 +374,10 @@ function drawPlanes(night,t){const order=[...P].sort((a,b)=>a.alt-b.alt);
  for(const p of order){const k=1+p.alt*.7;ctx.save();ctx.translate(p.x+p.alt*50,p.y+p.alt*70);ctx.rotate(p.h);ctx.scale(k*.92,k*.92);plane(p,1);ctx.restore()}
  for(const p of order){const k=1+p.alt*.7;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.h);ctx.scale(k,k);plane(p,0);ctx.restore()}}
 function lights(t){const r=Math.max(1.6,1.3/cam.s);
- ctx.fillStyle='#fff2c2';for(const k of['W','E'])for(const x of[SX[k].arr,SX[k].dep])for(let y=300;y<=1400;y+=44){ctx.fillRect(x-12-r/2,y,r,r);ctx.fillRect(x+12-r/2,y,r,r)}
- for(const k of['W','E'])for(const x of[SX[k].arr,SX[k].dep])for(let i=-4;i<=4;i++){ctx.fillStyle='#55ff8a';ctx.fillRect(x+i*2.6-r/2,1408,r,r);ctx.fillStyle='#ff4d4d';ctx.fillRect(x+i*2.6-r/2,288,r,r)}
- ctx.fillStyle='#62a8ff';for(const x of[460,500,1100,1140])for(let y=330;y<1440;y+=70){ctx.fillRect(x-6-r/2,y,r,r);ctx.fillRect(x+6-r/2,y,r,r)}
- ctx.globalAlpha=.55;terminals('#ffd88a');ctx.globalAlpha=1;
+ ctx.fillStyle='#fff2c2';for(const x of AP.rwx)for(let y=300;y<=1400;y+=44){ctx.fillRect(x-12-r/2,y,r,r);ctx.fillRect(x+12-r/2,y,r,r)}
+ for(const x of AP.rwx)for(let i=-4;i<=4;i++){ctx.fillStyle='#55ff8a';ctx.fillRect(x+i*2.6-r/2,1408,r,r);ctx.fillStyle='#ff4d4d';ctx.fillRect(x+i*2.6-r/2,288,r,r)}
+ ctx.fillStyle='#62a8ff';for(const x of AP.twx)for(let y=330;y<1440;y+=70){ctx.fillRect(x-6-r/2,y,r,r);ctx.fillRect(x+6-r/2,y,r,r)}
+ ctx.globalAlpha=.55;AP.terminals('#ffd88a');ctx.globalAlpha=1;
  const on=(t*1.1)%1<.12,bc=(t*.9)%1<.5;
  for(const p of P){const k=1+p.alt*.7;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.h);ctx.scale(k,k);const q=Math.max(1.4,1.2/cam.s);
   if(p.st!=='board'&&p.st!=='parked'){ctx.fillStyle='#ff3b3b';ctx.beginPath();ctx.arc(-p.L*.16,-p.S/2,q,0,7);ctx.fill();ctx.fillStyle='#3bff7a';ctx.beginPath();ctx.arc(-p.L*.16,p.S/2,q,0,7);ctx.fill();
@@ -318,17 +392,16 @@ function route(p){const g=p.gate,s=p.side,e=[{x:SX[s].dep,y:280}];
  case'cross':case'taxiin':return p.path}return[]}
 let night=false,speed=1,tv=false,tvT=null,tvHold=0,simT=0;
 {const h=new Date(Date.now()+9*3600e3).getUTCHours();night=h>=19||h<6}
-function draw(){const s=cam.s;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1f6491';ctx.fillRect(0,0,CW,CH);
+function draw(){const s=cam.s;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=AP.bg;ctx.fillRect(0,0,CW,CH);
  ctx.setTransform(DPR*s,0,0,DPR*s,DPR*(CW/2-cam.x*s),DPR*(CH/2-cam.y*s));
- ground(simT);drawPlanes(night,simT);
+ AP.ground(simT);drawPlanes(night,simT);
  if(night){ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='rgba(6,14,34,.62)';ctx.fillRect(0,0,CW,CH);ctx.restore();lights(simT)}
  if(sel&&!sel.gone){const r=route(sel);if(r.length){ctx.strokeStyle='#ffc21a';ctx.lineWidth=2.4/s;ctx.setLineDash([8/s,6/s]);ctx.beginPath();ctx.moveTo(sel.x,sel.y);for(const n of r)ctx.lineTo(n.x,n.y);ctx.stroke();ctx.setLineDash([])}
   ctx.strokeStyle='#ffc21a';ctx.lineWidth=2.5/s;ctx.beginPath();ctx.arc(sel.x,sel.y,sel.L*.75*(1+sel.alt*.7)+4/s,0,7);ctx.stroke()}
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.textAlign='center';ctx.textBaseline='middle';
  const lab=(x,y,txt,col,sz)=>{const[a,b]=toS(x,y);if(a<-80||a>CW+80||b<-20||b>CH+20)return;ctx.font=`700 ${sz||12}px "IBM Plex Sans KR",sans-serif`;ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.35)';ctx.strokeText(txt,a,b);ctx.fillStyle=col||'#fff';ctx.fillText(txt,a,b)};
- lab(820,376,'제2여객터미널',night?'#fff':'#28445a',13);lab(800,780,'탑승동',night?'#fff':'#28445a',12);lab(800,1300,'제1여객터미널',night?'#fff':'#28445a',13);lab(800,1590,'교통센터',night?'#fff':'#28445a',11);
- for(const k of['W','E']){lab(SX[k].arr,1428,SX[k].A,'#fff',11);lab(SX[k].dep,1428,SX[k].Dp,'#fff',11);lab(SX[k].arr,272,k==='W'?'16R':'15L','#fff',11);lab(SX[k].dep,272,k==='W'?'16L':'15R','#fff',11)}
- lab(-220,900,'서해','#bfe0f5',16);lab(1640,1440,'영종도','#33502a',14);lab(1720,1735,'공항철도 · 영종대교 방면','#fff',11);
+ AP.labels(lab,night?'#fff':'#28445a');
+ for(const s2 of Object.values(SX)){lab(s2.arr,1428,s2.A,'#fff',11);lab(s2.dep,1428,s2.Dp,'#fff',11);lab(s2.arr,272,s2.Ar,'#fff',11);lab(s2.dep,272,s2.Dr,'#fff',11)}
  ctx.font='600 11px "IBM Plex Sans KR",sans-serif';
  for(const p of P){const moving=p.st!=='board'&&p.st!=='parked';if(!(p===sel||(moving&&s>.42)))continue;const[a,b]=toS(p.x,p.y);if(a<-40||a>CW+40||b<-40||b>CH+40)continue;
   const yy=b-(p.L*(1+p.alt*.7)*s*.6)-12,tw=ctx.measureText(p.fn).width+10;ctx.fillStyle=p===sel?'#ffc21a':'rgba(14,27,37,.78)';rr(a-tw/2,yy-8,tw,16,5);ctx.fill();ctx.fillStyle=p===sel?'#1b1400':'#fff';ctx.fillText(p.fn,a,yy+.5)}}
@@ -366,7 +439,7 @@ const fmtT=h=>{const m=Math.max(0,Math.round(h*60));return m>=60?`${Math.floor(m
 const nmOf=u=>(Math.abs(u)*3.4/1852).toFixed(1);
 function where(p){const s=SX[p.side]||{};switch(p.st){case'board':case'parked':return tl(p.gate)+' 게이트';case'push':case'start':return tl(p.gate)+' 게이트 앞 계류장';
  case'taxi':return`유도로 ${s.tw}, ${p.drw} 활주로로 이동`;case'hold':return`${p.drw} 활주로 진입 전 대기`;case'lineup':case'luaw':case'roll':return`${p.drw} 활주로`;
- case'climb':return`인천공항 북쪽 ${nmOf(1392-p.y)}해리`;case'final':return`${p.arw} 활주로 남쪽 ${nmOf(p.y-1330)}해리`;case'rollout':return`${p.arw} 활주로`;
+ case'climb':return`${AP.short}공항 ${AP.up} ${nmOf(1392-p.y)}해리`;case'final':return`${p.arw} 활주로 ${AP.down} ${nmOf(p.y-1330)}해리`;case'rollout':return`${p.arw} 활주로`;
  case'exit':case'holdx':return`유도로 ${s.ta}3, ${p.drw} 횡단 전`;case'cross':return`${p.drw} 활주로 횡단 중`;case'taxiin':return`유도로 ${s.ta}, 게이트로 이동`}return''}
 function prof(p){const t=p.tot,cr=Math.min(p.cr,t/(1/440+1/333)),cx=cr/440/t,dx=1-cr/333/t,y=f=>84-f/41000*76,X=f=>f*300;
  const cur=Math.min(1,p.flown/t);return`<svg class="pf" viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 84L${X(cx)} ${y(cr)}L${X(dx)} ${y(cr)}L300 84Z" fill="color-mix(in srgb,var(--sea) 18%,transparent)" stroke="var(--sea)" stroke-width="1.5" vector-effect="non-scaling-stroke"/><path d="M0 84L${X(cur)} 84" stroke="var(--acc)" stroke-width="4" vector-effect="non-scaling-stroke"/></svg><div class="pdot" style="left:${cur*100}%;top:${y(p.ft)/90*100}%"></div>`}
@@ -380,8 +453,8 @@ const tl=g=>g?(g.term==='탑승동'?'탑승동 ':g.term+' ')+g.num+'번':'–';
 function selHTML(p){if(!p)return'<p class="hint">지도에서 비행기를 누르면 편명, 경로, 관제 교신이 여기에 나와요. 노란 점선은 배정된 지상 경로예요.</p>';
  const a=p.a,dep=p.dir==='dep',o=`${esc(D[p.d])} ${p.d}`;
  return`<div class="card" style="--b:${a.b};--t:${a.t}"><div class="sw"></div><div class="fn">${esc(p.fn)}</div><div class="an">${esc(a.n)} · 콜사인 ${esc(p.cs)}</div>
- <div class="rt">${dep?'인천 ICN → '+o:o+' → 인천 ICN'}</div>
- ${p.gone?`<div class="pw">${prof(p)}</div><div class="pl"><span>ICN ${p.tko?p.tko+' 이륙':''}</span><span>${Math.round(p.flown/p.tot*100)}%</span><span>${p.d}</span></div>`:''}
+ <div class="rt">${dep?AP.short+' '+AP.code+' → '+o:o+' → '+AP.short+' '+AP.code}</div>
+ ${p.gone?`<div class="pw">${prof(p)}</div><div class="pl"><span>${AP.code} ${p.tko?p.tko+' 이륙':''}</span><span>${Math.round(p.flown/p.tot*100)}%</span><span>${p.d}</span></div>`:''}
  <dl class="kv">${p.gone?awayHTML(p):`<dt>상태</dt><dd>${ST[p.st]}</dd><dt>위치</dt><dd>${where(p)}</dd><dt>고도</dt><dd>${fmtAltL(altFt(p))}</dd><dt>속도</dt><dd>${kts(p)<1?'정지':Math.round(kts(p))+' kt'}</dd>`}<dt>기종</dt><dd>${TY[p.ty][2]}</dd><dt>등록번호</dt><dd>${esc(p.reg)}</dd><dt>게이트</dt><dd>${tl(p.gate)}</dd><dt>활주로</dt><dd>${dep?p.drw+' 이륙':p.arw+' 착륙'}</dd></dl>
  <ol class="log">${p.log.slice().reverse().map(e=>`<li><span class="tag w-${e.w}">${WL[e.w]}</span>${esc(e.x)} <span class="mut">${e.t}</span></li>`).join('')||'<li class="mut">아직 교신이 없어요</li>'}</ol></div>`}
 const ORD={climb:0,roll:1,luaw:2,lineup:3,hold:4,taxi:5,start:6,push:7,board:8,rollout:0,final:1,exit:2,holdx:3,cross:4,taxiin:5,parked:6};
@@ -394,7 +467,7 @@ function renderMini(){const p=sel;if(!p){mini.hidden=true;return}mini.hidden=fal
  const wh=p.gone?(p.landed?`${D[p.d]} 도착 완료`:`${region(pos[0],pos[1])} · ${Math.round((p.tot-p.flown)*1.852).toLocaleString('ko-KR')} km 남음`):`${ST[p.st]} · ${where(p)}`;
  mini.style.setProperty('--t',p.a.t==='#ffffff'||p.a.t==='#f6f9fb'?p.a.f:p.a.t);
  mini.innerHTML=`<div class="mh"><div><div class="mf">${esc(p.fn)}</div><div class="ma">${esc(p.a.n)} · ${TY[p.ty][2]}</div></div><button class="mx" id="mxb" aria-label="닫기">×</button></div>
- <div class="mr">${dep?'인천 → '+esc(D[p.d]):esc(D[p.d])+' → 인천'}</div>
+ <div class="mr">${dep?AP.short+' → '+esc(D[p.d]):esc(D[p.d])+' → '+AP.short}</div>
  <div class="ms"><div><span>고도</span><b>${fmtAlt(ft)}${vs}</b></div><div><span>속도</span><b>${gs<1?'정지':Math.round(gs)+' kt'}</b></div><div class="mw"><span>지금</span><b>${esc(wh)}</b></div></div>
  ${p.gone?`<div class="mp"><i style="width:${Math.min(100,p.flown/p.tot*100).toFixed(1)}%"></i></div>`:''}`}
 mini.addEventListener('click',e=>{if(e.target.closest('#mxb')){sel=null;setTV(false);renderMini();renderPanel()}});
@@ -415,6 +488,9 @@ function frame(now){let dt=Math.min(.1,(now-last)/1000);last=now;let sd=dt*speed
   if(tvT){const k=Math.min(1,dt*2.5);cam.x+=(tvT.x-cam.x)*k;cam.y+=(tvT.y-cam.y)*k;cam.s+=(1.3-cam.s)*Math.min(1,dt*1.5)}}
  if(CW)draw();mac=(typeof mac==='number'?mac:0)+dt;if(mac>.25){mac=0;renderMini()}pacc+=dt;if(pacc>.5){pacc=0;renderPanel();clk.textContent=kst(1)+' KST'}
  requestAnimationFrame(frame)}
+document.title='Tiny '+AP.code;document.getElementById('h1').textContent='Tiny '+AP.code;document.getElementById('sub').textContent=AP.name+' 미니어처 · 실제 운항이 아닌 시뮬레이션';
+document.getElementById('bwh').textContent=AP.short+' 출발 · 비행 중';document.querySelector('.stage').style.background=AP.bg;cv.setAttribute('aria-label',AP.name+' 미니어처 지도. 비행기를 누르면 정보가 나옵니다');
+for(const a of document.querySelectorAll('.aps a'))if(a.dataset.ap===AP.code)a.setAttribute('aria-current','page');
 renderPanel();requestAnimationFrame(frame);
 }
 </script>
