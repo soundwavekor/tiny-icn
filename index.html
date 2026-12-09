@@ -639,7 +639,7 @@ function liveMini(){const a=lsel;if(!a){mini.hidden=true;return}mini.hidden=fals
  const vs=a.gnd||a.fpm==null?'':a.fpm>300?' ↑':a.fpm<-300?' ↓':'';
  mini.innerHTML=`<div class="mh"><div><div class="mf">${esc(a.fn)}</div><div class="ma">${esc(a.an||ctryK(a.ctry)||a.reg||a.tyc)} · 콜사인 ${esc(a.cs)}</div></div><button class="mx" id="mxb" aria-label="닫기">×</button></div>
  ${phMini(a)}<div class="mr">${(()=>{rtAsk(a,true);const r=rtOf(a);return r?esc(rtTxt(r)):'실제 운항 · '+(a.est?lvAge()+' 자료로 추정한 위치':lvAge()+' 위치')})()}</div>
- <div class="ms"><div><span>고도</span><b>${a.gnd?'지상':a.ft==null?'–':fmtAlt(a.ft)+vs}</b></div><div><span>속도</span><b>${a.kt==null?'–':Math.round(a.kt)+' kt'}</b></div>${(()=>{const r=rtOf(a);if(!r||a.gnd)return`<div class="mw"><span>위치</span><b>${esc(nearAP(a))}</b></div></div>`;const g=rtProg(a,r);
+ <div class="ms"><div><span>고도</span><b>${a.gnd?'지상':a.ft==null?'–':fmtAlt(a.ft)+vs}</b></div><div><span>속도</span><b>${a.kt==null?'–':Math.round(a.kt)+' kt · '+spdK(a.kt)}</b></div>${(()=>{const r=rtOf(a);if(!r||a.gnd)return`<div class="mw"><span>위치</span><b>${esc(nearAP(a))}</b></div></div>`;const g=rtProg(a,r);
   return`<div><span>날아온 거리</span><b>${km(g.fl)}</b></div><div><span>남은 시간</span><b>약 ${hm(g.left)}</b></div><div class="mw"><span>도착 예정 · 남은 거리</span><b>${g.etaT} KST · ${km(g.rem)}</b></div></div><div class="mp"><i style="width:${g.pct.toFixed(1)}%"></i></div>`})()}`}
 function liveSel(){const a=lsel;if(!a)return'<p class="hint">항로 지도에서 비행기를 누르면 실제 위치, 고도, 속도와 출발·도착 공항, 날아온 거리, 남은 시간이 나와요. 주황 점선은 비행기가 가는 길, 화면 가장자리 주황 화살표는 화면 밖 도착 공항 방향이에요.</p>';
  rtAsk(a,true);const r=rtOf(a),g=r&&!a.gnd?rtProg(a,r):null;
@@ -727,8 +727,9 @@ side.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)re
  if(innerWidth<900)document.querySelector('.stage').scrollIntoView({behavior:'smooth'})});
 /* ---------- panel ---------- */
 const WL={TWR:'관제탑',GND:'지상',PLT:'조종사',SYS:'알림'};
-const fmtAlt=f=>f<50?'지상':f>=18000?`FL${Math.round(f/100)}`:`${(Math.round(f/100)*100).toLocaleString('ko-KR')} ft`;
-const fmtAltL=f=>f<50?'지상':`${(Math.round(f/100)*100).toLocaleString('ko-KR')} ft`+(f>=18000?` (FL${Math.round(f/100)})`:'');
+const altM=f=>{const m=f*.3048;return m>=1000?(m/1000).toFixed(1)+' km':Math.round(m/10)*10+' m'},spdK=k=>Math.round(k*1.852).toLocaleString('ko-KR')+' km/h';
+const fmtAlt=f=>f<50?'지상':(f>=18000?`FL${Math.round(f/100)}`:`${(Math.round(f/100)*100).toLocaleString('ko-KR')} ft`)+' · '+altM(f);
+const fmtAltL=f=>f<50?'지상':`${(Math.round(f/100)*100).toLocaleString('ko-KR')} ft`+(f>=18000?` (FL${Math.round(f/100)})`:'')+` <span class="mut">· ${altM(f)}</span>`;
 const fmtT=h=>{const m=Math.max(0,Math.round(h*60));return m>=60?`${Math.floor(m/60)}시간 ${m%60}분`:`${m}분`};
 const nmOf=u=>(Math.abs(u)*3.4/1852).toFixed(1);
 function where(p){const s=SX[p.side]||{};switch(p.st){case'board':case'parked':return tl(p.gate)+' 게이트';case'push':case'start':return tl(p.gate)+' 게이트 앞 계류장';
@@ -749,10 +750,10 @@ function selHTML(p){if(!p)return'<p class="hint">지도에서 비행기를 누�
  return`<div class="card" style="--b:${a.b};--t:${a.t}"><div class="sw"></div><div class="fn">${esc(p.fn)}</div><div class="an">${esc(a.n)} · 콜사인 ${esc(p.cs)}</div>
  <div class="rt">${dep?AP.short+' '+AP.code+' → '+o:o+' → '+AP.short+' '+AP.code}</div>
  ${p.gone?`<div class="pw">${prof(p)}</div><div class="pl"><span>${AP.code} ${p.tko?p.tko+' 이륙':''}</span><span>${Math.round(p.flown/p.tot*100)}%</span><span>${p.d}</span></div>`:''}
- <dl class="kv">${p.gone?awayHTML(p):`<dt>상태</dt><dd>${ST[p.st]}</dd><dt>위치</dt><dd>${where(p)}</dd><dt>고도</dt><dd>${fmtAltL(altFt(p))}</dd><dt>속도</dt><dd>${kts(p)<1?'정지':Math.round(kts(p))+' kt'}</dd>`}<dt>기종</dt><dd>${TY[p.ty][2]}</dd><dt>등록번호</dt><dd>${esc(p.reg)}</dd><dt>게이트</dt><dd>${tl(p.gate)}</dd><dt>활주로</dt><dd>${dep?p.drw+' 이륙':p.arw+' 착륙'}</dd></dl>
+ <dl class="kv">${p.gone?awayHTML(p):`<dt>상태</dt><dd>${ST[p.st]}</dd><dt>위치</dt><dd>${where(p)}</dd><dt>고도</dt><dd>${fmtAltL(altFt(p))}</dd><dt>속도</dt><dd>${kts(p)<1?'정지':Math.round(kts(p))+' kt <span class="mut">('+spdK(kts(p))+')</span>'}</dd>`}<dt>기종</dt><dd>${TY[p.ty][2]}</dd><dt>등록번호</dt><dd>${esc(p.reg)}</dd><dt>게이트</dt><dd>${tl(p.gate)}</dd><dt>활주로</dt><dd>${dep?p.drw+' 이륙':p.arw+' 착륙'}</dd></dl>
  <ol class="log">${p.log.slice().reverse().map(e=>`<li><span class="tag w-${e.w}">${WL[e.w]}</span>${esc(e.x)} <span class="mut">${e.t}</span></li>`).join('')||'<li class="mut">아직 교신이 없어요</li>'}</ol></div>`}
 const ORD={climb:0,roll:1,luaw:2,lineup:3,hold:4,taxi:5,start:6,push:7,board:8,rollout:0,final:1,exit:2,holdx:3,cross:4,taxiin:5,parked:6};
-const rowA=p=>`<button class="row" data-id="${p.id}"><b>${esc(p.fn)}</b><span>${esc(D[p.d])}</span><span class="g">${p.landed?'도착':fmtAlt(p.ft)}</span><span class="s">${p.landed?p.ldt:Math.round(p.gs)+' kt'}</span></button>`;
+const rowA=p=>`<button class="row" data-id="${p.id}"><b>${esc(p.fn)}</b><span>${esc(D[p.d])}</span><span class="g">${p.landed?'도착':fmtAlt(p.ft)}</span><span class="s">${p.landed?p.ldt:Math.round(p.gs)+' kt · '+spdK(p.gs)}</span></button>`;
 const rowH=p=>`<button class="row" data-id="${p.id}"><b>${esc(p.fn)}</b><span>${esc(D[p.d])}</span><span class="g">${p.gate?p.gate.num:''}</span><span class="s">${ST[p.st]}</span></button>`;
 const mini=document.getElementById('mini');
 function renderMini(){if(lvOn){keepImgs(mini,liveMini);return}const p=sel;if(!p){mini.hidden=true;return}mini.hidden=false;const dep=p.dir==='dep';
@@ -762,7 +763,7 @@ function renderMini(){if(lvOn){keepImgs(mini,liveMini);return}const p=sel;if(!p)
  mini.style.setProperty('--t',p.a.t==='#ffffff'||p.a.t==='#f6f9fb'?p.a.f:p.a.t);
  mini.innerHTML=`<div class="mh"><div><div class="mf">${esc(p.fn)}</div><div class="ma">${esc(p.a.n)} · ${TY[p.ty][2]}</div></div><button class="mx" id="mxb" aria-label="닫기">×</button></div>
  <div class="mr">${dep?AP.short+' → '+esc(D[p.d]):esc(D[p.d])+' → '+AP.short}</div>
- <div class="ms"><div><span>고도</span><b>${fmtAlt(ft)}${vs}</b></div><div><span>속도</span><b>${gs<1?'정지':Math.round(gs)+' kt'}</b></div><div class="mw"><span>지금</span><b>${esc(wh)}</b></div></div>
+ <div class="ms"><div><span>고도</span><b>${fmtAlt(ft)}${vs}</b></div><div><span>속도</span><b>${gs<1?'정지':Math.round(gs)+' kt · '+spdK(gs)}</b></div><div class="mw"><span>지금</span><b>${esc(wh)}</b></div></div>
  ${p.gone?`<div class="mp"><i style="width:${Math.min(100,p.flown/p.tot*100).toFixed(1)}%"></i></div>`:''}`}
 mini.addEventListener('click',e=>{if(e.target.closest('#mxb')){sel=null;lsel=null;setTV(false);renderMini();renderPanel()}});
 mini.addEventListener('pointerdown',e=>e.stopPropagation());
