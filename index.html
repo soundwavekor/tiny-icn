@@ -65,7 +65,7 @@ button,input{font:inherit;color:inherit}
 .mini .ms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
 .mini .ms div{display:flex;flex-direction:column}
 .mini .ms span{font-size:13px;color:var(--mut)}
-.mini .ms b{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini .ms b{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini .ms b small{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-top:1px}
 .mini .mw{grid-column:1/-1}.mini .mw b{font-size:15px;white-space:normal}
 .mini .mp{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}.mini .mp i{display:block;height:100%;background:var(--acc)}.ph{display:block;margin:10px 0 4px;border-radius:10px;overflow:hidden;aspect-ratio:3/2;background:var(--line)}.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph0{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px}.phc{font-size:11px;color:var(--mut);margin:0 0 6px}.phc a{color:inherit}.mini .mph{position:relative;display:block;margin:2px 0 8px;border-radius:8px;overflow:hidden;aspect-ratio:2/1;background:var(--line)}.mini .mph img{width:100%;height:100%;object-fit:cover;display:block}.mini .mph span{position:absolute;right:4px;bottom:3px;font-size:10px;color:#fff;background:rgba(0,0,0,.5);padding:1px 6px;border-radius:4px}.lvp{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 4px}.lvp i{display:block;height:100%;background:var(--acc)}
 .side{border-left:1px solid var(--line);background:var(--card);padding:16px;overflow:auto;height:calc(100svh - 160px);min-height:420px}
@@ -639,7 +639,7 @@ function liveMini(){const a=lsel;if(!a){mini.hidden=true;return}mini.hidden=fals
  const vs=a.gnd||a.fpm==null?'':a.fpm>300?' ↑':a.fpm<-300?' ↓':'';
  mini.innerHTML=`<div class="mh"><div><div class="mf">${esc(a.fn)}</div><div class="ma">${esc(a.an||ctryK(a.ctry)||a.reg||a.tyc)} · 콜사인 ${esc(a.cs)}</div></div><button class="mx" id="mxb" aria-label="닫기">×</button></div>
  ${phMini(a)}<div class="mr">${(()=>{rtAsk(a,true);const r=rtOf(a);return r?esc(rtTxt(r)):'실제 운항 · '+(a.est?lvAge()+' 자료로 추정한 위치':lvAge()+' 위치')})()}</div>
- <div class="ms"><div><span>고도</span><b>${a.gnd?'지상':a.ft==null?'–':fmtAlt(a.ft)+vs}</b></div><div><span>속도</span><b>${a.kt==null?'–':Math.round(a.kt)+' kt · '+spdK(a.kt)}</b></div>${(()=>{const r=rtOf(a);if(!r||a.gnd)return`<div class="mw"><span>위치</span><b>${esc(nearAP(a))}</b></div></div>`;const g=rtProg(a,r);
+ <div class="ms"><div><span>고도</span><b>${a.gnd?'지상':a.ft==null?'–':altTwo(a.ft,vs)}</b></div><div><span>속도</span><b>${a.kt==null?'–':spdTwo(a.kt)}</b></div>${(()=>{const r=rtOf(a);if(!r||a.gnd)return`<div class="mw"><span>위치</span><b>${esc(nearAP(a))}</b></div></div>`;const g=rtProg(a,r);
   return`<div><span>날아온 거리</span><b>${km(g.fl)}</b></div><div><span>남은 시간</span><b>약 ${hm(g.left)}</b></div><div class="mw"><span>도착 예정 · 남은 거리</span><b>${g.etaT} KST · ${km(g.rem)}</b></div></div><div class="mp"><i style="width:${g.pct.toFixed(1)}%"></i></div>`})()}`}
 function liveSel(){const a=lsel;if(!a)return'<p class="hint">항로 지도에서 비행기를 누르면 실제 위치, 고도, 속도와 출발·도착 공항, 날아온 거리, 남은 시간이 나와요. 주황 점선은 비행기가 가는 길, 화면 가장자리 주황 화살표는 화면 밖 도착 공항 방향이에요.</p>';
  rtAsk(a,true);const r=rtOf(a),g=r&&!a.gnd?rtProg(a,r):null;
@@ -728,7 +728,10 @@ side.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)re
 /* ---------- panel ---------- */
 const WL={TWR:'관제탑',GND:'지상',PLT:'조종사',SYS:'알림'};
 const altM=f=>{const m=f*.3048;return m>=1000?(m/1000).toFixed(1)+' km':Math.round(m/10)*10+' m'},spdK=k=>Math.round(k*1.852).toLocaleString('ko-KR')+' km/h';
-const fmtAlt=f=>f<50?'지상':(f>=18000?`FL${Math.round(f/100)}`:`${(Math.round(f/100)*100).toLocaleString('ko-KR')} ft`)+' · '+altM(f);
+const fmtAlt0=f=>f<50?'지상':f>=18000?`FL${Math.round(f/100)}`:`${(Math.round(f/100)*100).toLocaleString('ko-KR')} ft`;
+const fmtAlt=f=>f<50?'지상':fmtAlt0(f)+' · '+altM(f);
+/* small card: the km value goes on its own smaller line so the two columns never run past the card */
+const altTwo=(f,vs)=>f<50?'지상':fmtAlt0(f)+(vs||'')+`<small>${altM(f)}</small>`,spdTwo=k=>Math.round(k)+` kt<small>${spdK(k)}</small>`;
 const fmtAltL=f=>f<50?'지상':`${(Math.round(f/100)*100).toLocaleString('ko-KR')} ft`+(f>=18000?` (FL${Math.round(f/100)})`:'')+` <span class="mut">· ${altM(f)}</span>`;
 const fmtT=h=>{const m=Math.max(0,Math.round(h*60));return m>=60?`${Math.floor(m/60)}시간 ${m%60}분`:`${m}분`};
 const nmOf=u=>(Math.abs(u)*3.4/1852).toFixed(1);
@@ -763,7 +766,7 @@ function renderMini(){if(lvOn){keepImgs(mini,liveMini);return}const p=sel;if(!p)
  mini.style.setProperty('--t',p.a.t==='#ffffff'||p.a.t==='#f6f9fb'?p.a.f:p.a.t);
  mini.innerHTML=`<div class="mh"><div><div class="mf">${esc(p.fn)}</div><div class="ma">${esc(p.a.n)} · ${TY[p.ty][2]}</div></div><button class="mx" id="mxb" aria-label="닫기">×</button></div>
  <div class="mr">${dep?AP.short+' → '+esc(D[p.d]):esc(D[p.d])+' → '+AP.short}</div>
- <div class="ms"><div><span>고도</span><b>${fmtAlt(ft)}${vs}</b></div><div><span>속도</span><b>${gs<1?'정지':Math.round(gs)+' kt · '+spdK(gs)}</b></div><div class="mw"><span>지금</span><b>${esc(wh)}</b></div></div>
+ <div class="ms"><div><span>고도</span><b>${altTwo(ft,vs)}</b></div><div><span>속도</span><b>${gs<1?'정지':spdTwo(gs)}</b></div><div class="mw"><span>지금</span><b>${esc(wh)}</b></div></div>
  ${p.gone?`<div class="mp"><i style="width:${Math.min(100,p.flown/p.tot*100).toFixed(1)}%"></i></div>`:''}`}
 mini.addEventListener('click',e=>{if(e.target.closest('#mxb')){sel=null;lsel=null;setTV(false);renderMini();renderPanel()}});
 mini.addEventListener('pointerdown',e=>e.stopPropagation());
