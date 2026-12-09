@@ -1,0 +1,50 @@
+name: OpenSky snapshot
+# Every ~5 minutes: fetch real aircraft over South Korea from the OpenSky Network (anonymous, 1 credit per call)
+# and keep the last hour of snapshots in korea.json on the live-data branch (one commit, force-pushed).
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: live-data
+  cancel-in-progress: false
+jobs:
+  snap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Fetch and store
+        env:
+          REPO: ${{ github.repository }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          mkdir w && cd w
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${REPO}.git"
+          if git fetch -q --depth 1 origin live-data 2>/dev/null; then git show FETCH_HEAD:korea.json > prev.json || echo '{}' > prev.json; else echo '{}' > prev.json; fi
+          curl -sSf --retry 2 --max-time 40 "https://opensky-network.org/api/states/all?lamin=33.1&lomin=125.8&lamax=38.6&lomax=130.3" -o now.json
+          python3 - <<'PY'
+          import json, time
+          try:
+              prev = json.load(open('prev.json'))
+          except Exception:
+              prev = {}
+          now = json.load(open('now.json'))
+          r = lambda v, n: None if v is None else round(v, n)
+          st = [[s[0], (s[1] or '').strip(), s[2], r(s[5], 4), r(s[6], 4), r(s[7] if s[7] is not None else s[13], 0), s[8], r(s[9], 1), r(s[10], 0), r(s[11], 1)]
+                for s in (now.get('states') or []) if s[5] is not None and s[6] is not None]
+          t = now['time']
+          snaps = [x for x in prev.get('snaps', []) if t - 3600 < x['t'] < t][-11:]
+          snaps.append({'t': t, 's': st})
+          json.dump({'updated': int(time.time()), 'bbox': [33.1, 125.8, 38.6, 130.3], 'snaps': snaps}, open('korea.json', 'w'), separators=(',', ':'))
+          print(len(st), 'aircraft,', len(snaps), 'snapshots')
+          PY
+          git checkout -q --orphan live-data
+          git add korea.json
+          git commit -q -m "OpenSky snapshot"
+          git push -q -f origin live-data
