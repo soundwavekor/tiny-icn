@@ -9,3 +9,6 @@ https://soundwavekor.github.io/tiny-icn/
 
 '항로 지도' 버튼을 누르면 이륙한 비행기가 도착 공항까지 날아가는 모습을 지도에서 볼 수 있어요.
 항로 지도 바탕은 Natural Earth 자료(world-atlas)를 씁니다.
+
+'실제 운항' 버튼을 누르면 한국 상공의 실제 비행기 위치를 볼 수 있어요.
+자료는 The OpenSky Network(opensky-network.org)에서 GitHub Actions가 약 5분마다 받아 `live-data` 브랜치에 저장합니다(`.github/workflows/live.yml`).
