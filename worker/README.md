@@ -1,25 +1,14 @@
 # 실시간 중계 서버 (Cloudflare Worker)
 
-`opensky-relay.js`는 OpenSky Network에서 한국 상공 비행기 자료를 받아 Tiny ICN 페이지에 전해 주는 중계 서버예요.
-방문자가 여럿이어도 OpenSky에는 22초에 한 번만 요청해요.
+`live-relay.js`는 adsb.lol(ODbL)에서 한국 주변 비행기 자료를 받아 Tiny ICN 페이지에 전해 주는 중계 서버예요.
+배포 주소: https://tiny-icn-live.chsm0219-bb2.workers.dev/korea
+방문자가 여럿이어도 adsb.lol에는 20초에 한 번만 요청해요.
 
-## 설치 (Cloudflare 웹 화면에서)
+## 고치는 방법
 
-1. https://dash.cloudflare.com 에 로그인 → 왼쪽 **Compute (Workers)** → **Workers & Pages** → **Create** → **Create Worker** (Hello World)
-2. 이름을 `tiny-icn-live`로 정하고 **Deploy**
-3. **Edit code** → 편집기 내용을 모두 지우고 `opensky-relay.js` 내용을 붙여 넣기 → **Deploy**
-4. Worker의 **Settings → Variables and Secrets → Add**
-   - `OPENSKY_CLIENT_ID` (Type: Secret) — OpenSky의 client_id
-   - `OPENSKY_CLIENT_SECRET` (Type: Secret) — OpenSky의 client_secret
-5. 주소 `https://tiny-icn-live.<계정이름>.workers.dev/korea` 를 열어 `{"t":...,"s":[...],"auth":true}`가 나오면 성공
+Cloudflare 대시보드 → Workers 및 Pages → `tiny-icn-live` → 코드 편집 → `live-relay.js` 내용을 붙여 넣고 → 배포.
 
-## OpenSky API 클라이언트 만들기
+## 참고
 
-1. https://opensky-network.org 회원 가입 후 로그인
-2. **Account** 페이지 → **API Client** → 새 클라이언트 만들기 → client_id와 client_secret 확인
-   (비밀값은 Cloudflare 설정에만 넣고, 페이지나 저장소에는 넣지 마세요)
-
-## 페이지 연결
-
-`index.html`의 `const LAPI='';`에 Worker 주소(`https://tiny-icn-live.<계정이름>.workers.dev`)를 넣으면 약 20초 간격 실시간으로 바뀌어요.
-Worker가 응답하지 않으면 페이지는 GitHub에 저장된 5~10분 간격 자료로 돌아가요.
+- 처음에는 OpenSky Network를 쓰려 했지만, Cloudflare Worker에서 OpenSky로 연결하면 522(연결 시간 초과)가 나서 adsb.lol로 바꿨어요.
+- OpenSky 자료는 GitHub Actions(`.github/workflows/live.yml`)가 5분마다 `live-data` 브랜치에 저장하고, Worker가 응답하지 않을 때 페이지가 대신 씁니다.
