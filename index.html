@@ -95,7 +95,7 @@ button,input{font:inherit;color:inherit}
 .pw{position:relative;height:90px;margin:10px 0 4px}.pf{position:absolute;inset:0;width:100%;height:100%}
 .pdot{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--acc);border:2px solid var(--ink)}
 .pl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:10px;font-variant-numeric:tabular-nums}
-.rows{display:grid;gap:2px}
+.rows{display:grid;gap:2px}.rows h3{font-size:15px;margin:14px 0 2px;font-weight:700}.rows .hint{font-size:14px}
 .row{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto auto;gap:8px;align-items:center;text-align:left;border:0;background:none;padding:8px 6px;border-radius:8px;cursor:pointer;font-size:14px;min-height:44px}
 .row:hover,.row:focus-visible{background:var(--bg);outline:none}
 .row b{font-weight:700;white-space:nowrap}.row .g{color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -108,14 +108,14 @@ button,input{font:inherit;color:inherit}
 </style>
 <aside class="side" id="side">
 <div id="srs" hidden><h2 class="srh"><span id="srh"></span><button class="srx" id="srx" aria-label="검색 결과 닫기">×</button></h2><div class="rows" id="srl"></div></div>
-<div id="lvs" hidden><h2>실제 운항 · <span id="lvc"></span></h2><p class="hint" id="lvi"></p><div class="rows" id="lvl"></div></div>
+<div id="lvs" hidden><h2 id="lvh">실제 운항</h2><p class="hint" id="lvi"></p><div class="rows" id="lvl"></div></div>
 <h2>선택한 비행기</h2><div id="sel"></div>
 <div id="simbox"><h2>출발</h2><div class="rows" id="bd"></div>
 <h2 id="bwh">인천 출발 · 비행 중</h2><div class="rows" id="bw"></div>
 <h2>도착</h2><div class="rows" id="ba"></div>
 <h2>최근 교신</h2><ol class="log" id="radio"></ol>
 <h2>도장 도감 <span class="mut" id="dexn"></span></h2><div class="dex" id="dex"></div></div>
-<p class="foot">공항 미니어처와 항로 지도의 항공편, 등록번호, 교신은 모두 만든 예시입니다. 항공사 색은 단순화해 표현했어요. 지도는 활주로가 세로가 되도록 돌려 그렸습니다. 이륙 후 경로는 대권(최단 거리) 항로로 단순화했고, 상승·순항·강하는 일반적인 값으로 계산했어요. 항로 지도 바탕은 Natural Earth 자료예요. '실제 운항'의 비행기 위치는 adsb.lol(ODbL, adsb.lol) 실시간 자료이고, 그 서비스가 응답하지 않으면 The OpenSky Network(opensky-network.org)에서 저장한 자료 중 10분이 안 지난 것만 써요. 자료 사이의 움직임은 속도와 방향으로 추정해요. 실제 비행기의 출발·도착 공항은 편명으로 adsbdb.com에서 찾은 자료예요. 실제 비행기 사진은 Planespotters.net(없으면 airport-data.com)의 사진이며, 저작권은 사진마다 적힌 찍은 분에게 있어요.</p>
+<p class="foot">'실제 운항'을 끄면 미니어처 시뮬레이션이 나옵니다. 시뮬레이션의 항공편, 등록번호, 교신은 모두 만든 예시이고, 지도는 활주로가 세로가 되도록 돌려 그렸습니다. 실제 운항의 공항 배치도는 © OpenStreetMap 기여자(ODbL, openstreetmap.org) 자료예요. 항공사 색은 단순화해 표현했어요. 이륙 후 경로는 대권(최단 거리) 항로로 단순화했고, 상승·순항·강하는 일반적인 값으로 계산했어요. 항로 지도 바탕은 Natural Earth 자료예요. '실제 운항'의 비행기 위치는 adsb.lol(ODbL, adsb.lol) 실시간 자료이고, 그 서비스가 응답하지 않으면 The OpenSky Network(opensky-network.org)에서 저장한 자료 중 10분이 안 지난 것만 써요. 자료 사이의 움직임은 속도와 방향으로 추정해요. 실제 비행기의 출발·도착 공항은 편명으로 adsbdb.com에서 찾은 자료예요. 실제 비행기 사진은 Planespotters.net(없으면 airport-data.com)의 사진이며, 저작권은 사진마다 적힌 찍은 분에게 있어요.</p>
 </aside>
 </div>
 <script>
@@ -317,7 +317,7 @@ spawnArr(1900);spawnArr(2350);
 const cv=document.getElementById('map'),ctx=cv.getContext('2d');
 let DPR=1,CW=0,CH=0;const gcam={x:AP.box[0],y:AP.box[1],s:.3},rcam={x:0,y:0,s:1};let cam=gcam;
 function fit(){const b=AP.box;cam.s=Math.max(.12,Math.min(CW/b[2],CH/b[3])*.98);cam.x=b[0];cam.y=b[1]}
-function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);const first=!CW;CW=r.width;CH=r.height;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);if(first)fit()}
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);const first=!CW;CW=r.width;CH=r.height;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);if(first){if(lvOn)rmap?lfit():afit();else fit()}}
 const cro=new ResizeObserver(resize);cro.observe(cv);
 const toS=(x,y)=>[(x-cam.x)*cam.s+CW/2,(y-cam.y)*cam.s+CH/2];
 const toW=(sx,sy)=>[(sx-CW/2)/cam.s+cam.x,(sy-CH/2)/cam.s+cam.y];
@@ -435,7 +435,7 @@ function route(p){const g=p.gate,s=p.side,e=[{x:SX[s].dep,y:280}];
  case'cross':case'taxiin':return p.path}return[]}
 let night=false,speed=1,tv=false,tvT=null,tvHold=0,simT=0;
 {const h=new Date(Date.now()+9*3600e3).getUTCHours();night=h>=19||h<6}
-function draw(){if(rmap){drawRoute();return}const s=cam.s;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=AP.bg;ctx.fillRect(0,0,CW,CH);
+function draw(){if(rmap){drawRoute();return}if(lvOn){drawApt();return}const s=cam.s;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=AP.bg;ctx.fillRect(0,0,CW,CH);
  ctx.setTransform(DPR*s,0,0,DPR*s,DPR*(CW/2-cam.x*s),DPR*(CH/2-cam.y*s));
  AP.ground(simT);drawPlanes(night,simT);
  if(night){ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='rgba(6,14,34,.62)';ctx.fillRect(0,0,CW,CH);ctx.restore();lights(simT)}
@@ -493,7 +493,7 @@ function drawRoute(){const s=cam.s,dk=night;ctx.setTransform(DPR,0,0,DPR,0,0);ct
  if(landSt!==2){ctx.textAlign='left';lab(14,CH-20,landSt===3?'바탕 지도를 불러오지 못했어요. 경로와 비행기는 그대로 보여요.':'바탕 지도 불러오는 중…',dk?'#e3ecf2':'#0e1b25')}
  if(!live.some(p=>!p.landed)){ctx.textAlign='center';lab(CW/2,40,'지금 날아가는 비행기가 없어요. 이륙하면 여기에 나타나요.',dk?'#e3ecf2':'#0e1b25',700)}}
 const rtB=document.getElementById('rt');
-function setRoute(v,p){if(v)setTV(false);else setLive(false);rmap=v;rtB.setAttribute('aria-pressed',v);rtB.textContent=v?'공항 지도':'항로 지도';cam=v?rcam:gcam;if(v){loadLand();rfit(p||sel)}}
+function setRoute(v,p){if(v)setTV(false);rmap=v;rtB.setAttribute('aria-pressed',v);rtB.textContent=v?'공항 지도':'항로 지도';cam=v?rcam:lvOn?acam:gcam;if(v){loadLand();lvOn?lfit():rfit(p||sel)}if(lvOn)renderPanel()}
 rtB.onclick=()=>setRoute(!rmap);
 /* ---------- real traffic: OpenSky Network snapshots, stored every ~5 min by a GitHub Action ---------- */
 const LURL='https://raw.githubusercontent.com/soundwavekor/tiny-icn/live-data/korea.json';
@@ -539,7 +539,7 @@ function rtOf(a){const cs=rtCS(a);if(!cs)return null;const r=RT.get(cs);if(r===u
  return xt<350&&at<d12*6371+150?r:null}
 let rtNear=new Set();
 function rtLine(r){const O=[r.o.la,r.o.lo],B=[r.d.la,r.d.lo],N=Math.max(8,Math.min(96,Math.round(gcd(O,B)*6371/150))),p=[];for(let i=0;i<=N;i++)p.push(gci(O,B,i/N));return p}
-function rtFit(a){const r=rtOf(a);if(!r)return;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of[...rtLine(r),[a.lat,a.lon]]){const[x,y]=rW(q[0],q[1]);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+function rtFit(a){const r=rtOf(a);if(!r)return;if(!rmap)setRoute(true);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of[...rtLine(r),[a.lat,a.lon]]){const[x,y]=rW(q[0],q[1]);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
  cam.s=clampS(Math.min(CW/((x1-x0)*1.25+1),CH/((y1-y0)*1.35+1)));cam.x=(x0+x1)/2;cam.y=(y0+y1)/2}
 const rtTxt=r=>`${apKS(r.o)} ${r.o.c} → ${apKS(r.d)} ${r.d.c}`;
 /* progress along the route: distance flown and left, and a rough time left (cruise about 830 km/h while far, current speed when close, plus a few minutes for the approach) */
@@ -584,8 +584,8 @@ let lvSrc='',lvGh=0,lvOk=0;
 const LVMAX=600000;
 function lvStale(){if(LD&&Date.now()-lvOk<LVMAX)return;LD=null;lsel=null;lvSrc='';lvErr='실시간 자료를 불러오지 못했어요. 10초마다 다시 시도하고 있어요.';renderPanel()}
 function lvApply(t,list){list=list.filter(s=>!/^(TWR|GND|GRND|SERV|EMER|OBS)$/.test(s[10]||'')&&!(s[6]&&!(s[1]||'').replace(/@/g,'').trim()&&!s[11]));const prev=new Map(LD?LD.ac.map(a=>[a.id,a]):[]),now=performance.now();
- LD={t,ac:list.map(mkLA)};lvErr='';
- for(const a of LD.ac){if(!a.gnd)rtAsk(a);const p=prev.get(a.id);if(p&&p.lat!=null&&gcd([p.lat,p.lon],[a.la0,a.lo0])*6371<30)a.bl={lat:p.lat,lon:p.lon,trk:p.dtrk??p.trk,t0:now}}if(lsel)lsel=LD.ac.find(a=>a.id===lsel.id)||null;renderPanel()}
+ LD={t,ac:list.map(mkLA)};for(const a of LD.ac)a.km=gcd(OC,[a.la0,a.lo0])*6371;LD.ac.sort((a,b)=>a.km-b.km);lvErr='';
+ for(const a of LD.ac){if(!a.gnd&&(rmap||a.km<250))rtAsk(a);const p=prev.get(a.id);if(p)evLog(p,a);if(p&&p.lat!=null&&gcd([p.lat,p.lon],[a.la0,a.lo0])*6371<30)a.bl={lat:p.lat,lon:p.lon,trk:p.dtrk??p.trk,t0:now}}if(lsel)lsel=LD.ac.find(a=>a.id===lsel.id)||null;renderPanel()}
 function ghFetch(){lvGh=Date.now();return fetch(LURL+'?t='+Math.floor(Date.now()/60000),{cache:'no-store',signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(j=>{if(!j.snaps||!j.snaps.length)throw 404;const sn=j.snaps[j.snaps.length-1];
   if(Date.now()-sn.t*1000>LVMAX||(LD&&sn.t<=LD.t)){lvStale();return}
   LTR=new Map();for(const s of j.snaps)for(const a of s.s){if(!LTR.has(a[0]))LTR.set(a[0],[]);LTR.get(a[0]).push([a[4],a[3]])}lvSrc='gh';lvOk=sn.t*1000;lvApply(sn.t,sn.s)})
@@ -599,8 +599,8 @@ function lvFetch(){if(!LAPI)return Date.now()-lvGh>55000?ghFetch():null;
 function lvMove(){if(!LD)return;const dt0=Math.max(0,Date.now()/1000-LD.t);
  const now=performance.now();
  for(const a0 of LD.ac){const a=a0;if(!a.kt||(a.gnd&&a.kt<3)){a.lat=a.la0;a.lon=a.lo0;a.ft=a.ft0;a.est=0}else{
-  /* keep moving every frame along track at ground speed since the data time (taxiing 30 s, low 3 min, cruise 15 min at most) */
-  const dt=Math.min(dt0,a.gnd?30:a.ft0!=null&&a.ft0<5000?180:900);
+  /* keep moving every frame along track at ground speed since the data time (taxiing 12 s, low 3 min, cruise 15 min at most) */
+  const dt=Math.min(dt0,a.gnd?12:a.ft0!=null&&a.ft0<5000?180:900);
   const d=a.kt*dt/3600/NM,th=rad(a.trk),f1=rad(a.la0),f2=Math.asin(Math.sin(f1)*Math.cos(d)+Math.cos(f1)*Math.sin(d)*Math.cos(th));
   a.lat=deg(f2);a.lon=a.lo0+deg(Math.atan2(Math.sin(th)*Math.sin(d)*Math.cos(f1),Math.cos(d)-Math.sin(f1)*Math.sin(f2)));
   a.ft=a.ft0==null?null:Math.max(0,Math.min(45000,a.ft0+(a.fpm||0)*Math.min(dt,120)/60));a.est=dt0>45}
@@ -614,6 +614,63 @@ const lvTime=()=>{if(!LD)return'';const d=new Date(LD.t*1000+9*3600e3);return St
 function nearAP(a){let bc=null,bd=1e9;for(const c of DOM){const d=gcd(CO[c],[a.lat,a.lon]);if(d<bd){bd=d;bc=c}}const km=bd*6371;
  return km<2?`${D[bc]}공항`:`${D[bc]}공항 ${dirK(brg(CO[bc],[a.lat,a.lon]))} ${km<10?km.toFixed(1):Math.round(km)} km`}
 function lfit(){const[x,y]=rW(OC[0],OC[1]);cam.x=x;cam.y=y;cam.s=clampS(Math.min(CW/(5.5*RC*RK),CH/(4.4*RK)))}
+/* ---------- live airport: real aircraft on the real airport layout (OpenStreetMap, airports/<code>.json; metres east and south of CO[code]) ---------- */
+let apt=null,aptSt=0;const acam={x:0,y:0,s:.1},EV=[];
+const aW=(la,lo)=>[(lo-OC[1])*RC*111195,-(la-OC[0])*111195],pW=(la,lo)=>rmap?rW(la,lo):aW(la,lo);
+const LEN={B77W:74,B77L:64,B772:64,B773:74,B788:57,B789:63,B78X:68,B744:71,B748:76,B763:55,B762:49,A388:73,A359:67,A35K:74,A332:59,A333:64,A339:64,A306:54,B737:34,B738:40,B739:42,B38M:40,B39M:42,A319:34,A320:38,A20N:38,A321:45,A21N:45,BCS3:39,E190:36,AT72:27,AT76:27};
+function loadApt(){if(aptSt)return;aptSt=1;fetch('airports/'+AP.code+'.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(j=>{
+  const line=(P,f)=>{for(let i=0;i<f.length;i+=2)i?P.lineTo(f[i],f[i+1]):P.moveTo(f[i],f[i+1])},path=(l,shut)=>{const P=new Path2D();for(const f of l){line(P,f);if(shut)P.closePath()}return P};
+  const mid=f=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<f.length;i+=2){x0=Math.min(x0,f[i]);x1=Math.max(x1,f[i]);y0=Math.min(y0,f[i+1]);y1=Math.max(y1,f[i+1])}return[x0,x1,y0,y1]};
+  const A={ad:path(j.ad,1),ap:path(j.ap,1),tw:path(j.tw),ps:path(j.ps),tm:path(j.tm.map(t=>t[1]),1),rw:j.rw.map(r=>({w:Math.max(30,Math.min(65,r[1])),p:path([r[2]])})),lb:[],ends:[]};
+  for(const t of j.tm)if(t[0]){const b=mid(t[1]);A.lb.push([(b[0]+b[1])/2,(b[2]+b[3])/2,t[0].replace(AP.name,'').trim()||'여객터미널'])}
+  /* runway numbers: each number stands at the end where a take-off in that direction starts */
+  for(const[ref,,f]of j.rw){const n=ref.split('/');if(n.length<2)continue;const e=[[f[0],f[1]],[f[f.length-2],f[f.length-1]]],h=(deg(Math.atan2(e[1][0]-e[0][0],-(e[1][1]-e[0][1])))+360)%360,
+    near=Math.abs(((parseInt(n[0])*10-h+540)%360)-180)<90;e.forEach((q,i)=>{const o=e[1-i],d=Math.hypot(q[0]-o[0],q[1]-o[1]);A.ends.push([q[0]+(q[0]-o[0])/d*130,q[1]+(q[1]-o[1])/d*130,n[near?i:1-i]])})}
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const f of[...j.rw.map(r=>r[2]),...j.tm.map(t=>t[1])]){const b=mid(f);x0=Math.min(x0,b[0]);x1=Math.max(x1,b[1]);y0=Math.min(y0,b[2]);y1=Math.max(y1,b[3])}
+  A.box=[x0,x1,y0,y1];apt=A;aptSt=2;if(lvOn&&!rmap)afit()}).catch(()=>{aptSt=3;setTimeout(()=>{if(aptSt===3){aptSt=0;if(lvOn)loadApt()}},15000)})}
+function afit(){const b=apt?apt.box:[-2000,2000,-2000,2000];acam.s=Math.max(.004,Math.min(CW/(b[1]-b[0]+500),CH/(b[3]-b[2]+700)));acam.x=(b[0]+b[1])/2;acam.y=(b[2]+b[3])/2}
+function goLive(a){lsel=a;if(!rmap&&a.km>30)setRoute(true);const[x,y]=pW(a.lat,a.lon);cam.x=x;cam.y=y;cam.s=Math.max(cam.s,rmap?2:a.gnd?.3:.08);renderPanel()}
+const isHere=a=>{let bc='',bd=1e9;for(const c of DOM){const d=gcd(CO[c],[a.lat,a.lon]);if(d<bd){bd=d;bc=c}}return bc===AP.code};
+/* what an aircraft is doing at this airport: k = gnd, arr, dep, or null when it has nothing to do with it. Without a known route, only low aircraft close by are guessed from climb, descent and heading. */
+function aptStat(a){const km=gcd(OC,[a.lat,a.lon])*6371,kt=a.kt||0,f=a.ft==null?99999:a.ft;
+ if(a.gnd){if(km>6||!isHere(a))return null;const c=RT.get(rtCS(a)),o=c&&c.o&&c.o.c===AP.code,d=c&&c.d&&c.d.c===AP.code;return{k:'gnd',km,t:kt>=50?'활주로 주행':kt>=3?(o?'출발 이동':d?'도착 후 이동':'지상 이동'):'멈춤'}}
+ const r=rtOf(a),low=km<45&&f<12000&&a.fpm!=null,to=low?Math.abs(((a.trk-brg([a.lat,a.lon],OC)+540)%360)-180):0;
+ let k=r?(r.d.c===AP.code?'arr':r.o.c===AP.code?'dep':null):low&&isHere(a)?(a.fpm<-250&&to<70?'arr':a.fpm>250&&to>90?'dep':null):null;
+ if(!k)return null;
+ return{k,km,r,t:k==='dep'?(km<30?'이륙 · 상승':'비행 중'):km<20&&f<4500?'최종 접근':r?'약 '+hm(rtProg(a,r).left)+' 뒤':'접근 중'}}
+function evLog(p,a){if(p.gnd===a.gnd||a.km>9||!isHere(a))return;const w=a.gnd?'착륙':'이륙';if(EV.some(e=>e.id===a.id&&e.w===w&&Date.now()-e.at<180000))return;EV.unshift({id:a.id,fn:a.fn,w,t:kst(),at:Date.now()});if(EV.length>8)EV.pop()}
+function aptList(){const g={gnd:[],arr:[],dep:[]};if(LD)for(const a of LD.ac){const s=aptStat(a);if(s)g[s.k].push([a,s])}for(const k in g)g[k].sort((x,y)=>x[1].km-y[1].km);
+ rtNear=new Set(LD?LD.ac.filter(a=>a.km<250).map(a=>a.cs):[]);
+ const row=([a,s])=>{rtAsk(a);const r=s.k==='gnd'?RT.get(rtCS(a)):s.r;return`<button class="row" data-lid="${esc(a.id)}"><b>${esc(a.fn)}</b><span>${r&&r.o?(s.k==='arr'?esc(apKS(r.o))+' 출발':s.k==='dep'?esc(apKS(r.d))+' 도착':`${esc(r.o.c)} → ${esc(r.d.c)}`):esc(a.an||a.reg||a.tyc)}</span><span class="g">${s.k==='gnd'?(a.kt>=3?Math.round(a.kt*1.852)+' km/h':''):Math.round(s.km)+' km'}</span><span class="s">${s.t}</span></button>`};
+ const sec=(k,t,none)=>`<h3>${t} ${g[k].length}대</h3>`+(g[k].slice(0,15).map(row).join('')||`<p class="hint">${none}</p>`);
+ setH(document.getElementById('lvl'),!LD?'':sec('arr','도착하는 비행기','지금 오고 있는 비행기가 안 보여요.')+sec('dep','출발한 비행기','방금 떠난 비행기가 안 보여요.')+sec('gnd','공항 안','지상에서 신호가 잡히는 비행기가 없어요. 공항 근처 수신기가 없으면 지상과 낮은 고도의 비행기는 보이지 않을 수 있어요.')
+  +(EV.length?`<h3>방금 뜨고 내린 비행기</h3>`+EV.map(e=>`<p class="hint">${e.t} · <b>${esc(e.fn)}</b> ${e.w}</p>`).join(''):''))}
+function drawApt(){lvMove();const s=cam.s,dk=night;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=dk?'#16222b':'#d3cdbf';ctx.fillRect(0,0,CW,CH);ctx.setLineDash([]);
+ if(apt){ctx.setTransform(DPR*s,0,0,DPR*s,DPR*(CW/2-cam.x*s),DPR*(CH/2-cam.y*s));ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.fillStyle=dk?'#22382f':'#b6cf98';ctx.fill(apt.ad);ctx.fillStyle=dk?'#39434c':'#c4c9ce';ctx.fill(apt.ap);
+  ctx.strokeStyle=dk?'#39434c':'#b3bac0';ctx.lineWidth=26;ctx.stroke(apt.tw);
+  if(s>.06){ctx.strokeStyle=dk?'#3f6fa8':'#e0b92f';ctx.lineWidth=Math.max(.8,.7/s);ctx.stroke(apt.tw);if(s>.2)ctx.stroke(apt.ps)}
+  ctx.lineCap='butt';for(const r of apt.rw){ctx.strokeStyle=dk?'#0e141a':'#3a4047';ctx.lineWidth=Math.max(r.w,3/s);ctx.stroke(r.p)}
+  if(s>.04){ctx.strokeStyle=dk?'#ffe9ad':'#f4f4f0';ctx.lineWidth=Math.max(1.5,.8/s);ctx.setLineDash([36,24]);for(const r of apt.rw)ctx.stroke(r.p);ctx.setLineDash([])}
+  ctx.fillStyle=dk?'#c9a661':'#eef2f5';ctx.strokeStyle=dk?'#8d7340':'#a7b2bc';ctx.lineWidth=1.5/s;ctx.fill(apt.tm);ctx.stroke(apt.tm)}
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.textAlign='center';ctx.textBaseline='middle';
+ const ink=dk?'#e3ecf2':'#0e1b25',lab=(x,y,t,c,sz)=>{ctx.font=`700 ${sz||12}px "IBM Plex Sans KR",sans-serif`;ctx.lineWidth=3;ctx.strokeStyle=dk?'rgba(0,0,0,.6)':'rgba(255,255,255,.85)';ctx.strokeText(t,x,y);ctx.fillStyle=c||ink;ctx.fillText(t,x,y)};
+ if(apt&&s>.04){for(const e of apt.ends)lab(...toS(e[0],e[1]),e[2],ink,12);for(const l of apt.lb)if(s>.055)lab(...toS(l[0],l[1]),l[2],ink,12)}
+ else{const[x,y]=toS(0,0);lab(x,y-16,AP.short,ink,13)}
+ if(s<.04)for(const c of DOM)if(c!==AP.code){const[x,y]=toS(...aW(...CO[c]));if(x<-40||x>CW+40||y<-20||y>CH+20)continue;ctx.fillStyle=ink;ctx.beginPath();ctx.arc(x,y,4,0,2*PI);ctx.fill();lab(x,y-13,D[c])}
+ if(LD){const vis=[];for(const a of LD.ac){const[x,y]=toS(...aW(a.lat,a.lon));if(x>-60&&x<CW+60&&y>-60&&y<CH+60)vis.push([a,x,y])}vis.sort((p,q)=>(p[0].gnd?0:p[0].ft||1)-(q[0].gnd?0:q[0].ft||1));
+  ctx.lineWidth=1.5;ctx.strokeStyle=dk?'rgba(255,255,255,.35)':'rgba(14,27,37,.35)';
+  for(const[a,x,y]of vis){const tr=LTR.get(a.id);if(a.gnd||!tr||tr.length<2)continue;ctx.beginPath();tr.forEach((q,i)=>{const[u,v]=toS(...aW(q[0],q[1]));i?ctx.lineTo(u,v):ctx.moveTo(u,v)});ctx.lineTo(x,y);ctx.stroke()}
+  for(const[a,x,y]of vis){const k=Math.max(s*(LEN[a.tyc]||40)/24,a.gnd?.6:.8),h=rad(a.dtrk??a.trk)-PI/2;
+   if(!a.gnd&&a.ft<3000){const o=Math.min(40,a.ft*.3048*s*.4+2);ctx.save();ctx.translate(x+o*.6,y+o);ctx.rotate(h);ctx.scale(k,k);plane(a,1);ctx.restore()}
+   ctx.save();ctx.translate(x,y);ctx.rotate(h);ctx.scale(k,k);plane(a,0);ctx.restore();
+   if(a===lsel){ctx.strokeStyle='#ffc21a';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,Math.max(18,k*17),0,2*PI);ctx.stroke()}}
+  const put=[];vis.sort((p,q)=>(q[0]===lsel)-(p[0]===lsel)||p[0].km-q[0].km);ctx.font='600 11px "IBM Plex Sans KR",sans-serif';
+  for(const[a,x,y]of vis){const r=rtOf(a),t=a.gnd||!r?a.fn:r.d.c===AP.code?`${a.fn} ← ${apKS(r.o)}`:`${a.fn} → ${apKS(r.d)}`,w=ctx.measureText(t).width+12,yy=y+Math.max(20,s*(LEN[a.tyc]||40)*.6+12),me=a===lsel;
+   if(!me&&put.some(p=>Math.abs(p[0]-x)<(p[2]+w)/2&&Math.abs(p[1]-yy)<17))continue;put.push([x,yy,w]);
+   ctx.fillStyle=me?'#ffc21a':'rgba(14,27,37,.78)';rr(x-w/2,yy-8,w,16,5);ctx.fill();ctx.fillStyle=me?'#1b1400':'#fff';ctx.fillText(t,x,yy+.5)}}
+ ctx.textAlign='left';lab(14,CH-36,LD?`실제 운항 · ${lvSrc==='live'?'adsb.lol':'OpenSky'} ${lvTime()} 기준 (${lvAge()})`:(lvErr||'실제 자료 불러오는 중…'),ink);
+ lab(14,CH-18,aptSt===2?'공항 지도 © OpenStreetMap 기여자':aptSt===3?'공항 지도를 불러오지 못했어요. 다시 시도하고 있어요.':'공항 지도 불러오는 중…',ink,11)}
 function drawLive(){lvMove();const dk=night,ink=dk?'#e3ecf2':'#0e1b25';ctx.textAlign='center';ctx.textBaseline='middle';
  const lab=(x,y,t,c,w)=>{ctx.font=`${w||600} 12px "IBM Plex Sans KR",sans-serif`;ctx.lineWidth=3;ctx.strokeStyle=dk?'rgba(0,0,0,.6)':'rgba(255,255,255,.85)';ctx.strokeText(t,x,y);ctx.fillStyle=c;ctx.fillText(t,x,y)};
  for(const c of DOM){const[x,y]=toS(...rW(CO[c][0],CO[c][1])),me=c===AP.code;ctx.fillStyle=me?'#ffc21a':ink;ctx.beginPath();ctx.arc(x,y,me?6:3.5,0,2*PI);ctx.fill();if(me||cam.s>.35)lab(x,y-13,D[c],ink,me?700:600)}
@@ -651,7 +708,7 @@ function drawLive(){lvMove();const dk=night,ink=dk?'#e3ecf2':'#0e1b25';ctx.textA
    if(a===lsel||hit){ctx.strokeStyle=a===lsel?'#ffc21a':'#e8762c';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,a===lsel?20:17,0,2*PI);ctx.stroke()}
    if(a===lsel||hit||(cam.s>1.1&&!a.gnd)){const r=rtOf(a),tt=r?`${a.fn} → ${apKS(r.d)}`:a.fn;ctx.font='600 11px "IBM Plex Sans KR",sans-serif';const tw=ctx.measureText(tt).width+12,yy=y+22;ctx.fillStyle=a===lsel?'#ffc21a':'rgba(14,27,37,.78)';rr(x-tw/2,yy-8,tw,16,5);ctx.fill();ctx.fillStyle=a===lsel?'#1b1400':'#fff';ctx.fillText(tt,x,yy+.5)}}}
  ctx.textAlign='left';lab(14,CH-20,LD?`실제 운항 · ${lvSrcTxt()} · ${lvTime()} 기준 (${lvAge()}) · ${LD.ac.length}대${lvEstTxt()}`:(lvErr||'실제 자료 불러오는 중…'),ink)}
-function liveHit(e){if(!LD)return;let best=null,bd=26;for(const a of LD.ac){const[x,y]=toS(...rW(a.lat,a.lon)),d=Math.hypot(x-e.offsetX,y-e.offsetY);if(d<bd){bd=d;best=a}}lsel=best;renderPanel()}
+function liveHit(e){if(!LD)return;let best=null,bd=26;for(const a of LD.ac){const[x,y]=toS(...pW(a.lat,a.lon)),d=Math.hypot(x-e.offsetX,y-e.offsetY);if(d<bd){bd=d;best=a}}lsel=best;renderPanel()}
 const vsTxt=a=>a.fpm==null?'–':Math.abs(a.fpm)<100?'수평 비행':(a.fpm>0?'상승 ':'강하 ')+Math.round(Math.abs(a.fpm)/100)*100+' ft/분';
 function liveMini(){const a=lsel;if(!a){mini.hidden=true;return}mini.hidden=false;mini.style.setProperty('--t',a.a.t==='#ffffff'||a.a.t==='#f6f9fb'?a.a.f:a.a.t);
  const vs=a.gnd||a.fpm==null?'':a.fpm>300?' ↑':a.fpm<-300?' ↓':'';
@@ -659,7 +716,7 @@ function liveMini(){const a=lsel;if(!a){mini.hidden=true;return}mini.hidden=fals
  ${phMini(a)}<div class="mr">${(()=>{rtAsk(a,true);const r=rtOf(a);return r?esc(rtTxt(r)):'실제 운항 · '+(a.est?lvAge()+' 자료로 추정한 위치':lvAge()+' 위치')})()}</div>
  <div class="ms"><div><span>고도</span><b>${a.gnd?'지상':a.ft==null?'–':altTwo(a.ft,vs)}</b></div><div><span>속도</span><b>${a.kt==null?'–':spdTwo(a.kt)}</b></div>${(()=>{const r=rtOf(a);if(!r||a.gnd)return`<div class="mw"><span>위치</span><b>${esc(nearAP(a))}</b></div></div>`;const g=rtProg(a,r);
   return`<div><span>날아온 거리</span><b>${km(g.fl)}</b></div><div><span>남은 시간</span><b>약 ${hm(g.left)}</b></div><div class="mw"><span>도착 예정 · 남은 거리</span><b>${g.etaT} KST · ${km(g.rem)}</b></div></div><div class="mp"><i style="width:${g.pct.toFixed(1)}%"></i></div>`})()}`)}
-function liveSel(){const a=lsel;if(!a)return'<p class="hint">항로 지도에서 비행기를 누르면 실제 위치, 고도, 속도와 출발·도착 공항, 날아온 거리, 남은 시간이 나와요. 주황 점선은 비행기가 가는 길, 화면 가장자리 주황 화살표는 화면 밖 도착 공항 방향이에요.</p>';
+function liveSel(){const a=lsel;if(!a)return'<p class="hint">지도나 목록에서 비행기를 누르면 실제 위치, 고도, 속도와 출발·도착 공항, 날아온 거리, 남은 시간이 나와요. 항로 지도에서 주황 점선은 비행기가 가는 길, 화면 가장자리 주황 화살표는 화면 밖 도착 공항 방향이에요.</p>';
  rtAsk(a,true);const r=rtOf(a),g=r&&!a.gnd?rtProg(a,r):null;
  return`<div class="card" style="--b:${a.a.b};--t:${a.a.t}"><div class="sw"></div><div class="fn">${esc(a.fn)}</div><div class="an">${esc(a.an||'항공사 정보 없음')} · 콜사인 ${esc(a.cs)}</div>${phCard(a)}
  ${r?`<div class="rt">${esc(apKS(r.o))} ${r.o.c} → ${esc(apKS(r.d))} ${r.d.c}</div>`:''}
@@ -672,33 +729,34 @@ function liveSel(){const a=lsel;if(!a)return'<p class="hint">항로 지도에서
  ${a.tyc?`<dt>기종</dt><dd>${esc(a.tyc)}</dd>`:''}${a.reg?`<dt>등록번호</dt><dd>${esc(a.reg)}</dd>`:''}${a.ctry?`<dt>등록 국가</dt><dd>${esc(ctryK(a.ctry))}</dd>`:''}<dt>기체 주소</dt><dd>${esc(a.id.toUpperCase())}</dd><dt>자료 시각</dt><dd>${lvTime()} KST (${lvAge()})${a.est?'<br><span class="mut">지금 위치·고도는 그때 속도와 방향으로 추정했어요</span>':''}</dd></dl>
  ${r?`<button class="btn" id="rtfit" style="margin-top:10px">노선 전체 보기</button><p class="mut" style="font-size:12px;margin:6px 0 0">출발·도착 공항은 편명으로 찾은 adsbdb.com 자료라 실제와 다를 수 있어요. 비행 경로와 어긋나면 보여 주지 않아요.</p>`:''}</div>`}
 function renderLiveList(){const box=document.getElementById('lvs');box.hidden=!lvOn;if(!lvOn)return;
+ document.getElementById('lvh').textContent=rmap?'실제 운항 · '+AP.short+' 주변':AP.name+' 실시간';
  document.getElementById('lvi').textContent=lvErr||(LD?`${lvSrcTxt()} · ${lvTime()} 기준 (${lvAge()})${lvEstTxt()}`:'불러오는 중…');
+ if(!rmap){aptList();return}
  const near=LD?LD.ac.map(a=>[a,gcd(OC,[a.lat,a.lon])*6371]).sort((x,y)=>x[1]-y[1]).slice(0,12):[];rtNear=new Set(near.map(q=>q[0].cs));
- document.getElementById('lvc').textContent=LD?`${D[AP.code]} 주변`:'';
  setH(document.getElementById('lvl'),near.map(([a,km])=>`<button class="row" data-lid="${esc(a.id)}"><b>${esc(a.fn)}</b><span>${(()=>{rtAsk(a);const r=rtOf(a);return r?`${r.o.c} → ${r.d.c}`:esc(a.an||ctryK(a.ctry)||a.reg||a.tyc)})()}</span><span class="g">${a.gnd?'지상':a.ft==null?'–':fmtAlt(a.ft)}</span><span class="s">${Math.round(km)} km</span></button>`).join(''))}
 const lvB=document.getElementById('lvb');
-const setSub=()=>{document.getElementById('sub').textContent=lvOn?'한국 주변 실제 운항 · 자료 사이의 움직임은 추정':AP.name+' 미니어처 · 실제 운항이 아닌 시뮬레이션'};
-function setLive(v){if(lvOn===v)return;lvOn=v;setSub();lvB.setAttribute('aria-pressed',v);if(v){setRoute(true);lfit();lvFetch();lvI=setInterval(()=>{if(!document.hidden)lvFetch()},10000);let n=0;lvU=setInterval(()=>{if(document.hidden)return;n++;if(SR&&n%3===0)renderSR();if(!lsel)return;renderMini();if(n%3===0&&!document.getElementById('side').matches(':hover')){setH(document.getElementById('sel'),liveSel())}},1000)}else{clearInterval(lvI);clearInterval(lvU);lsel=null}renderPanel()}
+const setSub=()=>{document.getElementById('sub').textContent=lvOn?AP.name+' · 지금 실제 운항 중인 비행기':AP.name+' 미니어처 · 실제 운항이 아닌 시뮬레이션'};
+function setLive(v){if(lvOn===v)return;lvOn=v;setSub();lvB.setAttribute('aria-pressed',v);if(v){setTV(false);sel=null;cam=rmap?rcam:acam;rmap?lfit():afit();loadApt();lvFetch();lvI=setInterval(()=>{if(!document.hidden)lvFetch()},10000);let n=0;lvU=setInterval(()=>{if(document.hidden)return;n++;if(SR&&n%3===0)renderSR();if(!lsel)return;renderMini();if(n%3===0&&!document.getElementById('side').matches(':hover')){setH(document.getElementById('sel'),liveSel())}},1000)}else{clearInterval(lvI);clearInterval(lvU);lsel=null;cam=rmap?rcam:gcam;rmap?rfit():fit()}tvB.hidden=spdB.hidden=v;renderPanel()}
 lvB.onclick=()=>setLive(!lvOn);
 document.getElementById('sel').addEventListener('click',e=>{if(e.target.closest('#rtfit')&&lsel&&lvOn)rtFit(lsel)});
-document.getElementById('lvl').addEventListener('click',e=>{const b=e.target.closest('[data-lid]');if(!b||!LD)return;const a=LD.ac.find(q=>q.id===b.dataset.lid);if(!a)return;lsel=a;const[x,y]=rW(a.lat,a.lon);cam.x=x;cam.y=y;cam.s=Math.max(cam.s,2);renderPanel();
+document.getElementById('lvl').addEventListener('click',e=>{const b=e.target.closest('[data-lid]');if(!b||!LD)return;const a=LD.ac.find(q=>q.id===b.dataset.lid);if(!a)return;goLive(a);
  if(innerWidth<900)document.querySelector('.stage').scrollIntoView({behavior:'smooth'})});
 /* ---------- interaction ---------- */
-const clampS=v=>rmap?Math.max(.0008,Math.min(20,v)):Math.max(.12,Math.min(4,v));
+const clampS=v=>rmap?Math.max(.0008,Math.min(20,v)):lvOn?Math.max(.004,Math.min(4,v)):Math.max(.12,Math.min(4,v));
 function zoomAt(sx,sy,f){const[wx,wy]=toW(sx,sy);cam.s=clampS(cam.s*f);cam.x=wx-(sx-CW/2)/cam.s;cam.y=wy-(sy-CH/2)/cam.s}
 const pts=new Map();let moved=0,pinch=null;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.offsetX,y:e.offsetY});moved=0;if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2}}});
 cv.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;const nx=e.offsetX,ny=e.offsetY;
  if(pts.size===1){cam.x-=(nx-o.x)/cam.s;cam.y-=(ny-o.y)/cam.s;moved+=Math.abs(nx-o.x)+Math.abs(ny-o.y);if(moved>6)setTV(false)}
  o.x=nx;o.y=ny;if(pts.size===2&&pinch){const[a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;cam.x-=(mx-pinch.mx)/cam.s;cam.y-=(my-pinch.my)/cam.s;zoomAt(mx,my,d/pinch.d);pinch={d,mx,my};moved=99;setTV(false)}});
-const up=e=>{if(pts.size===1&&moved<6&&rmap&&lvOn)liveHit(e);
+const up=e=>{if(pts.size===1&&moved<6&&lvOn)liveHit(e);
 else if(pts.size===1&&moved<6&&rmap){let best=null,bd=28;for(const p of AWAY){if(p.landed)continue;const[x,y]=toS(...rW(p.pos[0],p.pos[1])),d=Math.hypot(x-e.offsetX,y-e.offsetY);if(d<bd){bd=d;best=p}}if(best)select(best);else{sel=null;renderPanel()}}
 else if(pts.size===1&&moved<6){const[wx,wy]=toW(e.offsetX,e.offsetY);let best=null,bd=1e9;for(const p of P){const d=Math.hypot(p.x-wx,p.y-wy);if(d<bd){bd=d;best=p}}
  if(best&&bd<Math.max(best.L*.8,24/cam.s)){setTV(false);select(best)}else{sel=null;renderPanel()}}pts.delete(e.pointerId);if(pts.size<2)pinch=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);pinch=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.offsetX,e.offsetY,Math.exp(-e.deltaY*.0015))},{passive:false});
 document.getElementById('zi').onclick=()=>zoomAt(CW/2,CH/2,1.4);document.getElementById('zo').onclick=()=>zoomAt(CW/2,CH/2,1/1.4);
-document.getElementById('fitb').onclick=()=>{setTV(false);rmap?(lvOn?lfit():rfit()):fit()};
+document.getElementById('fitb').onclick=()=>{setTV(false);rmap?(lvOn?lfit():rfit()):lvOn?afit():fit()};
 const spdB=document.getElementById('spd');spdB.onclick=()=>{speed=speed===1?2:speed===2?4:1;spdB.textContent=`속도 ${speed}×`};
 const ntB=document.getElementById('nt');const setN=()=>{ntB.setAttribute('aria-pressed',night);ntB.textContent=night?'낮':'밤'};setN();ntB.onclick=()=>{night=!night;setN()};
 const tvB=document.getElementById('tv');function setTV(v){if(tv===v)return;tv=v;tvB.setAttribute('aria-pressed',v);tvT=null;if(v){if(rmap)setRoute(false);pickTV()}}
@@ -710,7 +768,7 @@ let SR=null;
 const qn=s=>String(s||'').replace(/[\s\-]/g,'').toUpperCase();
 const apHit=(o,Q)=>o.c===Q||(Q.length>=2&&(qn(apK(o)).includes(Q)||qn(D[o.c]||'').includes(Q)||(o.city&&qn(o.city).includes(Q))||(o.ctry&&(qn(o.ctry)===Q||qn(ctryK(o.ctry))===Q))));
 function srFind(Q){const live=[],sim=[];let wait=0;
- if(lvOn&&LD){for(const a of LD.ac){const r=rtOf(a);if(r===undefined&&rtCS(a))wait++;if(r&&apHit(r.d,Q))live.push({a,r,g:a.gnd?null:rtProg(a,r)})}
+ if(lvOn&&LD){for(const a of LD.ac){if(!a.gnd)rtAsk(a);const r=rtOf(a);if(r===undefined&&rtCS(a))wait++;if(r&&apHit(r.d,Q))live.push({a,r,g:a.gnd?null:rtProg(a,r)})}
   live.sort((x,y)=>(x.g?x.g.left:1e9)-(y.g?y.g.left:1e9))}
  else{for(const p of[...AWAY.filter(p=>!p.landed),...P.filter(p=>p.dir==='dep')])if(apHit({c:p.d,la:0,lo:0},Q))sim.push(p)}
  return{live,sim,wait}}
@@ -720,17 +778,17 @@ function renderSR(){const box=document.getElementById('srs');box.hidden=!SR;if(!
  const rows=f.live.map(({a,r,g})=>`<button class="row" data-lid="${esc(a.id)}"><b>${esc(a.fn)}</b><span>${esc(apKS(r.o))} → ${esc(apKS(r.d))}<br><span class="mut">${g?Math.round(g.pct)+'% · '+esc(nearAP(a)):'지상'}</span></span><span class="g">${g?km(g.rem):''}</span><span class="s">${g?'약 '+hm(g.left)+' 남음':'출발 전'}</span></button>`)
   .concat(f.sim.map(p=>{const[w,t]=srSim(p);return`<button class="row" data-id="${p.id}"><b>${esc(p.fn)}</b><span>${esc(AP.short)} → ${esc(D[p.d])}<br><span class="mut">${esc(w)}</span></span><span class="g">${p.gone?Math.round((p.tot-p.flown)*1.852).toLocaleString('ko-KR')+' km':''}</span><span class="s">${esc(t)}</span></button>`}));
  setH(document.getElementById('srl'),rows.join('')||`<p class="hint">지금 이 지도에는 '${esc(SR.raw)}'(으)로 가는 비행기가 없어요.${f.wait?` 노선을 찾는 중인 비행기가 ${f.wait}대 있어서, 찾는 대로 여기에 나타나요.`:''}${lvOn?' 실제 운항은 한국 주변 비행기만 보여요.':''}</p>`)}
-function srFit(){const f=srFind(SR.Q);if(lvOn){if(f.live.length===1){lsel=f.live[0].a;renderPanel();rtFit(lsel);return}if(!f.live.length)return;
+function srFit(){const f=srFind(SR.Q);if(lvOn){if(f.live.length===1){lsel=f.live[0].a;renderPanel();rtFit(lsel);return}if(!f.live.length)return;if(!rmap)setRoute(true);
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const{a,r}of f.live)for(const q of[[a.lat,a.lon],[r.d.la,r.d.lo]]){const[x,y]=rW(q[0],q[1]);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
   cam.s=clampS(Math.min(CW/((x1-x0)*1.25+1),CH/((y1-y0)*1.35+1)));cam.x=(x0+x1)/2;cam.y=(y0+y1)/2}
  else if(f.sim.length){const p=f.sim[0];select(p);if(p.gone){if(rmap)rfit(p);else setRoute(true,p)}}}
 document.getElementById('srx').onclick=()=>{SR=null;renderSR()};
 document.getElementById('srl').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;
- if(b.dataset.lid&&LD){const a=LD.ac.find(q=>q.id===b.dataset.lid);if(!a)return;lsel=a;renderPanel();if(rtOf(a))rtFit(a);else{const[x,y]=rW(a.lat,a.lon);cam.x=x;cam.y=y;cam.s=Math.max(cam.s,2)}}
+ if(b.dataset.lid&&LD){const a=LD.ac.find(q=>q.id===b.dataset.lid);if(!a)return;lsel=a;renderPanel();if(rtOf(a))rtFit(a);else goLive(a)}
  else if(b.dataset.id){const p=[...P,...AWAY].find(p=>p.id==b.dataset.id);if(!p)return;setTV(false);select(p);if(p.gone){if(rmap)rfit(p);else setRoute(true,p)}else{if(rmap)setRoute(false);cam.x=p.x;cam.y=p.y;cam.s=Math.max(cam.s,1.1)}}
  if(innerWidth<900)document.querySelector('.stage').scrollIntoView({behavior:'smooth'})});
 document.getElementById('sf').addEventListener('submit',e=>{e.preventDefault();const raw=document.getElementById('q').value.trim(),q=qn(raw);msg.textContent='';if(!q){SR=null;renderSR();return}
- const flight=()=>{if(lvOn&&LD){const a=LD.ac.find(a=>(a.fn+' '+a.cs+' '+a.reg).replace(/[\s-]/g,'').toUpperCase().includes(q));if(!a)return false;lsel=a;const[x,y]=rW(a.lat,a.lon);cam.x=x;cam.y=y;cam.s=Math.max(cam.s,2);renderPanel();return true}
+ const flight=()=>{if(lvOn&&LD){const a=LD.ac.find(a=>(a.fn+' '+a.cs+' '+a.reg).replace(/[\s-]/g,'').toUpperCase().includes(q));if(!a)return false;goLive(a);return true}
   const p=[...P,...AWAY.slice().reverse()].find(p=>[p.fn,p.cs,p.reg].some(v=>v.replace(/[\s-]/g,'').toUpperCase().includes(q)));if(!p)return false;
   setTV(false);select(p);if(p.gone){if(rmap)rfit(p);else setRoute(true,p)}else{if(rmap)setRoute(false);cam.x=p.x;cam.y=p.y;cam.s=Math.max(cam.s,1.1)}return true};
  const apLike=/^[A-Z]{3}$/.test(q)||/[가-힣]/.test(q);
@@ -801,7 +859,7 @@ function renderPanel(){renderMini();renderLiveList();renderSR();setH(document.ge
  setH(document.getElementById('dex'),AL.map(a=>seen.has(a.c)?`<span class="chip" style="--b:${a.b};--t:${a.t}"><i></i>${esc(a.n)}</span>`:`<span class="chip no" style="--b:#ccc;--t:#999"><i></i>?</span>`).join(''))}
 /* ---------- loop ---------- */
 let last=performance.now(),pacc=0,mac=0;const clk=document.getElementById('clk');
-function frame(now){let dt=Math.min(.1,(now-last)/1000);last=now;let sd=dt*speed;simT+=sd;while(sd>1e-4){const h=Math.min(.05,sd);step(h);sd-=h}
+function frame(now){let dt=Math.min(.1,(now-last)/1000);last=now;let sd=lvOn?0:dt*speed;simT+=sd;while(sd>1e-4){const h=Math.min(.05,sd);step(h);sd-=h}
  if(tv){if(!tvT||tvT.gone||(tvT.st==='parked'||tvT.st==='board'||(tvT.st==='climb'&&tvT.y<0))){tvHold+=dt;if(tvHold>2.5)pickTV()}
   if(tvT){const k=Math.min(1,dt*2.5);cam.x+=(tvT.x-cam.x)*k;cam.y+=(tvT.y-cam.y)*k;cam.s+=(1.3-cam.s)*Math.min(1,dt*1.5)}}
  if(CW)draw();mac=(typeof mac==='number'?mac:0)+dt;if(mac>.25){mac=0;renderMini()}pacc+=dt;if(pacc>.5){pacc=0;renderPanel();clk.textContent=kst(1)+' KST'}
@@ -809,7 +867,7 @@ function frame(now){let dt=Math.min(.1,(now-last)/1000);last=now;let sd=dt*speed
 document.title='Tiny '+AP.code;document.getElementById('h1').textContent='Tiny '+AP.code;setSub();
 document.getElementById('bwh').textContent=AP.short+' 출발 · 비행 중';document.querySelector('.stage').style.background=AP.bg;cv.setAttribute('aria-label',AP.name+' 미니어처 지도. 비행기를 누르면 정보가 나옵니다');
 const apsel=document.getElementById('apsel');apsel.value=AP.code;apsel.onchange=()=>{location.search='?ap='+apsel.value};
-renderPanel();requestAnimationFrame(frame);
+setLive(true);requestAnimationFrame(frame);
 }
 </script>
 </body></html>
