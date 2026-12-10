@@ -2,7 +2,7 @@
 
 `live-relay.js`는 adsb.lol(ODbL)에서 한국 주변 비행기 자료를 받아 Tiny ICN 페이지에 전해 주는 중계 서버예요.
 배포 주소: https://tiny-icn-live.chsm0219-bb2.workers.dev/korea
-방문자가 여럿이어도 adsb.lol에는 20초에 한 번만 요청해요.
+받은 자료는 20초 동안 같은 Cloudflare 지점의 방문자끼리 나눠 써요.
 
 ## 고치는 방법
 

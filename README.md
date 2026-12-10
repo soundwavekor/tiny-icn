@@ -17,4 +17,4 @@ https://soundwavekor.github.io/tiny-icn/
 
 실제 운항에서는 편명으로 adsbdb.com(api.adsbdb.com)에서 출발·도착 공항을 찾아 보여 주고, 지금 보이는 비행기들이 오가는 해외 공항을 주황 점으로 지도에 표시해요.
 
-중계가 안 될 때는 GitHub Actions가 약 5분마다 The OpenSky Network(opensky-network.org)에서 받아 `live-data` 브랜치에 저장한 자료를 씁니다(`.github/workflows/live.yml`).
+중계가 안 될 때는 GitHub Actions가 The OpenSky Network(opensky-network.org)에서 받아 `live-data` 브랜치에 저장한 자료를 씁니다. 5분마다 예약돼 있지만 GitHub 사정으로 1~2시간씩 늦기도 해서, 10분 넘은 자료는 쓰지 않습니다 (`.github/workflows/live.yml`).
